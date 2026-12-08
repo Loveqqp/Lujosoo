@@ -147,6 +147,12 @@ window.Modelo = (() => {
     s = s && typeof s === "object" ? s : {};
     const o = {
       nombre: txt(s.nombre, 60) || "Lujoso",
+      colorPrincipal: /^#[0-9a-f]{6}$/i.test(s.colorPrincipal || "") ? s.colorPrincipal : "#d9ab3f",
+      colorTexto: /^#[0-9a-f]{6}$/i.test(s.colorTexto || "") ? s.colorTexto : "#f1ead8",
+      colorSuperficie: /^#[0-9a-f]{6}$/i.test(s.colorSuperficie || "") ? s.colorSuperficie : "#10301f",
+      logo: ruta(s.logo),
+      secciones: Array.isArray(s.secciones) ? s.secciones.filter(x=>["portada","cinta","categorias","promociones","destacados","ventajas","nosotros","preguntas","contacto"].includes(x.id)).map(x=>({id:x.id,visible:x.visible!==false})).slice(0,9) : [],
+      colorFondo: /^#[0-9a-f]{6}$/i.test(s.colorFondo || "") ? s.colorFondo : "#0d2f1c",
       lema: txt(s.lema, 120),
       portada: ruta(s.portada), fondo: ruta(s.fondo),
       fondoModo: s.fondoModo === "cubrir" || s.fondoModo === "mosaico" ? s.fondoModo : "",
@@ -165,9 +171,16 @@ window.Modelo = (() => {
     const con = c.contacto && typeof c.contacto === "object" ? c.contacto : B.contacto;
     return {
       inicio: { saludo: txt(ini.saludo, 120), titulo: txt(ini.titulo, 160), texto: txtLargo(ini.texto, 600), botonPrincipal: txt(ini.botonPrincipal, 40), botonSecundario: txt(ini.botonSecundario, 40) },
-      promociones: (arr(c.promociones, 12) || B.promociones).map(p => ({
+      promociones: (arr(c.promociones, 100) || B.promociones).map(p => ({
         id: idOk(p.id) ? p.id : Util.uid("promo"), titulo: txt(p.titulo, 80), texto: txtLargo(p.texto, 300), etiqueta: txt(p.etiqueta, 30),
         imagen: ruta(p.imagen), activa: bool(p.activa, true),
+        productos: Array.isArray(p.productos) ? [...new Set(p.productos.filter(idOk))].slice(0,500) : [],
+        descuentoTipo: ["porcentaje","fijo","precio"].includes(p.descuentoTipo) ? p.descuentoTipo : "",
+        descuento: Util.precio(p.descuento),
+        inicio: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p.inicio||"") ? p.inicio : "",
+        fin: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(p.fin||"") ? p.fin : "",
+        prioridad: Math.max(0,Math.min(999,Math.round(Number(p.prioridad)||0))),
+        ubicacion: p.ubicacion==="catalogo"?"catalogo":"inicio",
         enlace: { tipo: ["categoria", "producto", "url", "precios"].includes(p.enlace && p.enlace.tipo) ? p.enlace.tipo : "", valor: txt(p.enlace && p.enlace.valor, 300) }
       })).filter(p => p.titulo),
       ventajas: (arr(c.ventajas, 8) || B.ventajas).map(v => ({ icono: ICONOS_VENTAJA.includes(v.icono) ? v.icono : "estrella", titulo: txt(v.titulo, 60), texto: txtLargo(v.texto, 240) })).filter(v => v.titulo),
@@ -177,7 +190,7 @@ window.Modelo = (() => {
         pasos: (Array.isArray(nos.pasos) ? nos.pasos : []).slice(0, 8).filter(p => p && typeof p === "object").map(p => ({ titulo: txt(p.titulo, 60), texto: txtLargo(p.texto, 240) })).filter(p => p.titulo)
       },
       preguntas: (arr(c.preguntas, 30) || B.preguntas).map(p => ({ pregunta: txt(p.pregunta, 200), respuesta: txtLargo(p.respuesta, 1200) })).filter(p => p.pregunta),
-      contacto: { titulo: txt(con.titulo, 120), mensaje: txt(con.mensaje, 200), whatsapp: txt(con.whatsapp, 30), correo: txt(con.correo, 120), horario: txt(con.horario, 120), direccion: txt(con.direccion, 200) },
+      contacto: { titulo: txt(con.titulo, 120), mensaje: txt(con.mensaje, 200), whatsapp: txt(con.whatsapp, 30), correo: txt(con.correo, 120), horario: txt(con.horario, 120), direccion: txt(con.direccion, 200), facebook: /^https:\/\//.test(con.facebook||"")?txt(con.facebook,300):"", instagram: /^https:\/\//.test(con.instagram||"")?txt(con.instagram,300):"" },
       avisoPrecios: txt(c.avisoPrecios ?? B.avisoPrecios, 200),
       pie: txt(c.pie ?? B.pie, 200)
     };
@@ -383,7 +396,7 @@ window.Modelo = (() => {
   /* Presentaciones con su precio para un producto.
      → [{ id, nombre, cantidad, precio, existencia, ahorro }]
      ahorro = % que se ahorra por unidad frente a la presentación más chica. */
-  function variantesDe(c, p){
+  function variantesBase(c, p){
     const x = indice(c);
     const gi = p.grupo && x.grupos.get(p.grupo);
     if (gi){
@@ -400,8 +413,24 @@ window.Modelo = (() => {
     }
     return (p.variantes || []).map(v => ({ id: v.id, nombre: v.nombre, cantidad: 0, precio: v.precio, existencia: v.existencia, ahorro: 0 }));
   }
+  function promocionVigente(p,ahora=Date.now()){
+    return p.activa && (!p.inicio || Date.parse(p.inicio+"-06:00")<=ahora) && (!p.fin || Date.parse(p.fin+"-06:00")>=ahora);
+  }
+  function variantesDe(c,p){
+    const promos=c.contenido.promociones.filter(x=>promocionVigente(x)&&x.productos.includes(p.id));
+    return variantesBase(c,p).map(v=>{
+      let centavos=Math.round(v.precio*100);
+      for(const promo of promos){let nuevo=centavos;
+        if(promo.descuentoTipo==="porcentaje")nuevo=Math.round(v.precio*100*(1-Math.min(100,promo.descuento)/100));
+        if(promo.descuentoTipo==="fijo")nuevo=Math.max(0,Math.round((v.precio-promo.descuento)*100));
+        if(promo.descuentoTipo==="precio")nuevo=Math.round(promo.descuento*100);
+        centavos=Math.min(centavos,nuevo);
+      }
+      return {...v,precio:centavos/100,precioOriginal:v.precio,promocion:centavos<Math.round(v.precio*100)};
+    });
+  }
   /* Precio más bajo (> 0) del producto, o null si no tiene precio. */
-  function desde(c, p){ const ps = variantesDe(c, p).map(v => v.precio).filter(v => v > 0); return ps.length ? Math.min(...ps) : null; }
+  function desde(c, p){ const ps = variantesDe(c, p).filter(v=>v.precio>0||v.promocion).map(v => v.precio); return ps.length ? Math.min(...ps) : null; }
 
   /* Nombre de la columna de precio del producto: "Precio B" (solo si su lista
      tiene más de una columna con productos visibles), si no "". */
@@ -508,7 +537,7 @@ window.Modelo = (() => {
     TIPOS_ATRIBUTO, PATRONES, ICONOS, ICONOS_VENTAJA, SECCIONES_FOTO, CONTENIDO_BASE,
     ruta, normAjuste, ajusteONulo, ajusteVacio,
     normalizar, normSitio, normContenido, normCategoria, normLista, normProducto, normAtributos, migrarV1,
-    indice, visible, porOrden, cmp, letra, etiquetaPresentacion, variantesDe, desde, nombreGrupo, valorAtributo, atributosDe, textoBusqueda, resumen,
+    promocionVigente, indice, visible, porOrden, cmp, letra, etiquetaPresentacion, variantesDe, desde, nombreGrupo, valorAtributo, atributosDe, textoBusqueda, resumen,
     idLibre, ops
   };
 })();

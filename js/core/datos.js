@@ -30,7 +30,7 @@ window.Datos = (() => {
   async function pedir(accion, params, local){
     const modo = await Almacen.detectar();
     if (modo === "servidor"){
-      const qs = new URLSearchParams(Object.assign({ accion }, params)).toString();
+      const qs = new URLSearchParams(Object.assign({ accion }, params,Util.param("vistaPrevia")==="1"?{preview:"1",perfil:Util.param("perfil")}:{})).toString();
       if (cache.has(qs)) return cache.get(qs);
       try {
         const j = await Almacen.api("api/catalogo.php?" + qs);

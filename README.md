@@ -1,3 +1,13 @@
+# Ejecución de esta copia (htdocs)
+
+El trabajo de esta actualización se hizo en C:\xampp\htdocs\lujoso. La instalación local usa SQLite. Ejecuta iniciar-servidor.bat y visita http://localhost:8000/cuenta.html. La cuenta Admin ya está creada en esta computadora; su contraseña no está en el código.
+
+El iniciador prepara una raíz pública en .runtime/public y sirve únicamente esos archivos. No depende de router.php: Windows denegó volver a escribir ese nombre. No es necesario desactivar el antivirus. Reinicia el iniciador tras modificar HTML/CSS/JS; los cambios administrativos y las fotos nuevas se publican al guardar.
+
+Para Cloudflare, lee [cloudflare/LEEME.md](cloudflare/LEEME.md). No se ha publicado nada ni creado servicios remotos.
+
+---
+
 # Lujoso · Tienda en línea
 
 Tienda con **categorías, productos, listas de precio, buscador, página por producto, "Mi pedido" (por WhatsApp o correo), cuentas y panel de administración**. Todo se administra desde el panel; no hace falta tocar código para agregar categorías, productos, precios, promociones o textos.
@@ -17,10 +27,10 @@ Funciona de tres formas (la página detecta sola cuál usar):
 1. Copia la carpeta del proyecto a `C:\xampp\htdocs\lujoso`.
 2. Abre el panel de XAMPP y enciende **Apache** y **MySQL**.
 3. Abre la tienda: **http://localhost/lujoso/**
-4. Entra al panel: **http://localhost/lujoso/admin/** (o "Entrar" → usuario `Admin`, contraseña `Admin123`).
+4. Entra al panel: **http://localhost/lujoso/admin/** (o "Entrar" → usuario `Admin`, la contraseña que configuraste).
 5. Revisa que todo esté bien: **http://localhost/lujoso/api/estado.php** debe decir `"bd": "ok"`.
 
-La primera visita crea sola la base de datos `lujoso`, sus tablas, la cuenta de administrador y el catálogo. **Cambia la contraseña de Admin** (Mi cuenta → Cambiar contraseña).
+La primera visita crea las tablas y el catálogo. En instalaciones nuevas crea Admin con la herramienta de terminal; no existe una contraseña predeterminada. **Cambia la contraseña de Admin** (Mi cuenta → Cambiar contraseña).
 
 ---
 
@@ -137,7 +147,7 @@ Ver sección 1. Configuración en `api/config.php` (ya viene lista para XAMPP: `
 3. Sube **toda** la carpeta a `public_html/` (o a una subcarpeta).
 4. Da permiso de escritura (755 o 775) a `uploads/`, `database/` y `js/` (para que se reescriba `js/catalogo-inicial.js`).
 5. Abre `https://tu-sitio.com/api/estado.php` → `"bd": "ok"`.
-6. Entra con `Admin` / `Admin123` y **cambia la contraseña**.
+6. Entra con `Admin` y tu contraseña y **cambia la contraseña**.
 
 Si tu hosting ya tenía la versión anterior con la base de datos llena, no hagas nada: la migración es automática (sección 5).
 

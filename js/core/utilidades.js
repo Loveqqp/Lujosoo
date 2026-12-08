@@ -104,3 +104,8 @@ window.Util = (() => {
 
   return { RM, precio, enteroONulo, clamp, dinero, norm, slug, uid, clone, debounce, param, plural, toast, confirmar, contar, guardado };
 })();
+
+if(typeof document!=="undefined"){
+ document.addEventListener('invalid',e=>{e.target.setAttribute('aria-invalid','true');e.target.scrollIntoView({block:'center',behavior:Util.RM?'instant':'smooth'});},true);
+ document.addEventListener('input',e=>{if(e.target.hasAttribute('aria-invalid'))e.target.removeAttribute('aria-invalid');});
+}

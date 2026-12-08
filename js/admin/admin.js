@@ -148,16 +148,21 @@ window.Admin = (() => {
     const r = partes.slice(1); r.q = new URLSearchParams(qs || "");
     return { id: partes[0] || "resumen", r };
   }
-  function mostrar(){
+  async function mostrar(){
+    if (!cat) return;
     const { id, r } = ruta();
     const v = vistas.get(id) || vistas.get("resumen");
+    let perfilEdicion=sessionStorage.getItem('lujoso-perfil-edicion');
+    if(perfilEdicion&&!['productos','categorias','precios','contenido','apariencia','promociones','lote'].includes(id)){sessionStorage.removeItem('lujoso-perfil-edicion');perfilEdicion='';cat=await Almacen.catalogoAdmin();}
     marcarSucio(false);
     dibujarMenu();
     document.title = `${v.titulo} · Panel · ${cat.sitio.nombre}`;
     // Se usa un contenedor NUEVO en cada vista: así los eventos de la vista anterior no se quedan pegados
     const viejo = $("#admTrabajo"), t = viejo.cloneNode(false);
     viejo.replaceWith(t);
-    try { v.dibujar(t, r); }
+    try { await v.dibujar(t, r);
+      if(perfilEdicion){const aviso=document.createElement('div');aviso.className='aviso';aviso.innerHTML='<p>Estás editando un perfil guardado. La tienda publicada no cambia.</p><button class="btn suave" id="terminarPerfil">Terminar edición del perfil</button>';t.prepend(aviso);aviso.querySelector('button').onclick=()=>{sessionStorage.removeItem('lujoso-perfil-edicion');location.href='admin/index.html#perfiles';location.reload();};}
+    }
     catch(e){ console.error(e); t.innerHTML = Tarjetas.error("Hubo un problema al mostrar esta sección: " + e.message); }
     Visual.marcarCargadas(t);
     window.scrollTo(0, 0);

@@ -16,6 +16,7 @@
     const cajaFondo = () => Fotos.caja({ id: "fondo", ruta: ruta("fondo"), nombre: "fondo", destino: "fondo", texto: "Subir fondo" });
     t.innerHTML = `<div class="adm-cabeza"><div><h1>Apariencia</h1><p>La imagen de portada, el fondo y el nombre de la tienda.</p></div></div>
       <form class="editor" id="formSitio" novalidate>
+        <section class="bloque"><h2>Colores</h2><div class="fila-campos">${Admin.campo({etiqueta:"Color de botones y acentos",c:"colorPrincipal",tipo:"color",valor:b.colorPrincipal||"#d9ab3f"})}${Admin.campo({etiqueta:"Color de fondo",c:"colorFondo",tipo:"color",valor:b.colorFondo||"#0d2f1c"})}</div></section>
         <section class="bloque"><h2>Tienda</h2>
           <div class="fila-campos">${Admin.campo({ etiqueta: "Nombre de la tienda", c: "nombre", valor: b.nombre })}${Admin.campo({ etiqueta: "Lema", c: "lema", valor: b.lema, placeholder: "Una frase corta" })}</div>
         </section>

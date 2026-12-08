@@ -2,7 +2,7 @@
    CATÁLOGO  ·  js/catalogo-inicial.js   (formato versión 2)
    ----------------------------------------------------------------------------
    Se genera SOLO cada vez que el administrador guarda en modo servidor
-   (último guardado: 2026-09-29 07:04:12).
+   (último guardado: 2026-12-08 11:09:09).
    · Con una base de datos nueva (otra computadora u hosting) se usa para llenarla.
    · Sin servidor (doble clic en index.html) es el catálogo que se muestra.
    · Las fotos que aparecen como "uploads/…" están en la carpeta uploads/.
@@ -12,6 +12,8 @@ window.CATALOGO_INICIAL = {
     "version": 2,
     "sitio": {
         "nombre": "Lujoso",
+        "colorPrincipal": "#d9ab3f",
+        "colorFondo": "#0d2f1c",
         "lema": "Buscamos lo mejor para todos nuestros Socios 💎",
         "portada": "uploads/portada-2453b1cb.webp",
         "fondo": "",

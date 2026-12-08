@@ -140,6 +140,8 @@ function norm_sitio($s): array {
   $s = arr($s);
   $o = [
     'nombre' => texto($s['nombre'] ?? '', 60) ?: 'Lujoso',
+    'colorPrincipal' => preg_match('/^#[0-9a-f]{6}$/i', $s['colorPrincipal'] ?? '') ? $s['colorPrincipal'] : '#d9ab3f',
+    'colorFondo' => preg_match('/^#[0-9a-f]{6}$/i', $s['colorFondo'] ?? '') ? $s['colorFondo'] : '#0d2f1c',
     'lema' => texto($s['lema'] ?? '', 120),
     'portada' => imagen($s['portada'] ?? '', 'portada'),
     'fondo' => imagen($s['fondo'] ?? '', 'fondo'),

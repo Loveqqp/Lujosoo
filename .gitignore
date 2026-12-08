@@ -1,0 +1,17 @@
+node_modules/
+.wrangler/
+.dev.vars
+dist/
+database/*.sqlite*
+*.log
+.runtime/
+cloudflare/modelo.mjs
+cloudflare/factory.mjs
+
+.env
+.env.*
+.dev.vars.*
+*.pem
+*.key
+*.zip
+cloudflare/initial.mjs

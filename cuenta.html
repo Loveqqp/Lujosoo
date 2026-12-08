@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/base.css?v=4">
 <link rel="stylesheet" href="css/tienda.css?v=3">
 </head>
 <body data-pagina="cuenta">
@@ -37,21 +37,21 @@
         <button type="button" role="tab" id="tabEntrar" aria-selected="true" aria-controls="formEntrar">Iniciar sesión</button>
         <button type="button" role="tab" id="tabRegistro" aria-selected="false" aria-controls="formRegistro">Crear cuenta</button>
       </div>
-      <form class="form-cuenta" id="formEntrar" novalidate>
-        <div class="campo"><label for="eUsuario">Usuario</label><input id="eUsuario" autocomplete="username" required></div>
+      <form class="form-cuenta" id="formEntrar">
+        <div class="campo"><label for="eUsuario">Usuario o correo electrónico</label><input id="eUsuario" autocomplete="username" required></div>
         <div class="campo"><label for="eClave">Contraseña</label><div class="clave"><input id="eClave" type="password" autocomplete="current-password" required><button type="button" data-ver="eClave">Mostrar</button></div></div>
         <p class="error-campo" id="eError" role="alert"></p>
         <button class="btn primario grande" type="submit">Entrar</button>
       </form>
-      <form class="form-cuenta" id="formRegistro" novalidate hidden>
+      <form class="form-cuenta" id="formRegistro" hidden>
         <div class="campo"><label for="rNombre">Nombre</label><input id="rNombre" autocomplete="name" required></div>
-        <div class="campo"><label for="rUsuario">Usuario</label><input id="rUsuario" autocomplete="username" required aria-describedby="rUsuarioAyuda"><p class="ayuda" id="rUsuarioAyuda">De 3 a 20 letras o números, sin espacios.</p></div>
-        <div class="campo"><label for="rClave">Contraseña</label><div class="clave"><input id="rClave" type="password" autocomplete="new-password" required aria-describedby="rClaveAyuda"><button type="button" data-ver="rClave">Mostrar</button></div><p class="ayuda" id="rClaveAyuda">Mínimo 6 caracteres.</p></div>
+        <div class="campo"><label for="rUsuario">Correo electrónico</label><input id="rUsuario" type="email" autocomplete="email" required></div>
+        <div class="campo"><label for="rClave">Contraseña</label><div class="clave"><input id="rClave" minlength="8" maxlength="72" type="password" autocomplete="new-password" required aria-describedby="rClaveAyuda"><button type="button" data-ver="rClave">Mostrar</button></div><p class="ayuda" id="rClaveAyuda">Mínimo 8 caracteres.</p></div>
         <div class="campo"><label for="rClave2">Confirmar contraseña</label><input id="rClave2" type="password" autocomplete="new-password" required></div>
         <p class="error-campo" id="rError" role="alert"></p>
         <button class="btn primario grande" type="submit">Crear cuenta</button>
       </form>
-      <p class="ayuda" id="modoCuenta"></p>
+      <button class="btn suave" type="button" id="recuperarAcceso">Olvidé mi contraseña</button><div id="seguridadCuenta"></div><p class="ayuda" id="modoCuenta"></p>
     </div>
   </div>
 </div>
@@ -68,6 +68,7 @@
 <script defer src="js/core/sesion.js?v=3"></script>
 <script defer src="js/core/imagenes.js?v=3"></script>
 <script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/core/cliente.js?v=5"></script>
 <script defer src="js/componentes/encabezado.js?v=3"></script>
 <script defer src="js/componentes/buscador.js?v=3"></script>
 <script defer src="js/componentes/tarjetas.js?v=3"></script>

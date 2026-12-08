@@ -35,6 +35,8 @@ $anterior = catalogo_cargar($pdo);
 $id = null;
 $mensaje = 'Guardado. Tus clientes ya ven los cambios.';
 
+$pdo->beginTransaction();
+try {
 switch ($accion) {
   case 'guardar_categoria': $id = categoria_guardar($pdo, $in['categoria'] ?? null, !empty($in['nueva'])); break;
   case 'eliminar_categoria': categoria_eliminar($pdo, (string) ($in['id'] ?? '')); $mensaje = 'Categoría eliminada.'; break;
@@ -54,6 +56,17 @@ switch ($accion) {
   default: error_json('Acción no reconocida.');
 }
 
+$pe = json_decode(ajuste_leer($pdo, 'perfiles') ?: '', true) ?: ['perfiles'=>json_decode(file_get_contents(__DIR__.'/../database/perfiles-iniciales.json'),true),'respaldos'=>[],'activo'=>'','revision'=>0,'historial'=>[]];
+if (in_array($accion,['importar','eliminar_producto','eliminar_categoria','ordenar_productos','ordenar_categorias'],true)) {
+ array_unshift($pe['respaldos'],['id'=>bin2hex(random_bytes(12)),'nombre'=>'Antes de '.$accion,'fecha'=>date('c'),'autor'=>usuario_actual()['u'],'schemaVersion'=>1,'modulos'=>['apariencia','catalogo','promociones','negocio'],'catalogo'=>$anterior]);
+ $pe['respaldos']=array_slice($pe['respaldos'],0,20);
+}
+$pe['revision']++; $pe['activo']='';
+array_unshift($pe['historial'],['fecha'=>date('c'),'autor'=>usuario_actual()['u'],'accion'=>$accion,'nombre'=>$id??'']);
+$pe['historial']=array_slice($pe['historial'],0,100);
+ajuste_escribir($pdo,'perfiles',json_encode($pe,JSON_UNESCAPED_UNICODE));
+$pdo->commit();
+} catch(Throwable $e) { if($pdo->inTransaction())$pdo->rollBack(); throw $e; }
 $nuevo = catalogo_cargar($pdo);
 // Al importar no se borran fotos al instante: si el archivo importado era un error, un respaldo
 // anterior puede volver a usarlas. Las que queden sin usar se borran solas después (ver subidas_limpiar).

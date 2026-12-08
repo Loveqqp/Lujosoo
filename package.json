@@ -1,0 +1,24 @@
+{
+  "name": "lujoso",
+  "private": true,
+  "scripts": {
+    "build": "node scripts/preparar-cloudflare.cjs",
+    "dev": "npm run build && wrangler dev --local --var LOCAL_AUTH:true",
+    "migrate:local": "wrangler d1 migrations apply DB --local",
+    "test": "npm run build && node pruebas/proveedor.cjs && node pruebas/ejecutar.cjs",
+    "deploy:manual": "npm run build && wrangler deploy",
+    "test:api": "npm run build && node pruebas/ejecutar.cjs --sin-navegador",
+    "test:legacy": "node pruebas/funcional.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0",
+    "wrangler": "4.171.1"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "fflate": "^0.8.2"
+  },
+  "engines": {
+    "node": ">=22.16.0"
+  }
+}

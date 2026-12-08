@@ -62,7 +62,7 @@ window.Consultas = (() => {
       categorias: activas.map(cat => categoriaResumen(c, cat, vis)),
       destacados: (dest.length ? dest : vis).slice(0, 8).map(p => M.resumen(c, p)),
       cinta: vis.slice(0, 30).map(p => M.resumen(c, p)),
-      promociones: c.contenido.promociones.filter(p => p.activa),
+      promociones: c.contenido.promociones.filter(p => M.promocionVigente(p)&&p.ubicacion!=="catalogo").sort((a,b)=>b.prioridad-a.prioridad),
       cifras: { productos: vis.length, categorias: activas.length, listas: listas.length, rango }
     };
   }

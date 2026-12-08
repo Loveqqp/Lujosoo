@@ -119,6 +119,7 @@ function cmp_orden(array $a, array $b): int {
    GUARDAR
    ================================================================ */
 function en_transaccion(PDO $pdo, callable $fn) {
+  if ($pdo->inTransaction()) return $fn();
   $pdo->beginTransaction();
   try { $r = $fn(); $pdo->commit(); return $r; }
   catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
@@ -341,14 +342,8 @@ function subidas_usadas(array $c): array {
    · fotos sueltas (subidas y nunca guardadas, o de un catálogo reemplazado al importar)
      → cuando tienen más de 24 horas (así no se borra una foto de un editor que sigue abierto). */
 function subidas_limpiar(array $nuevo, ?array $anterior = null): void {
-  $cfg = config()['subidas'];
-  $usadas = subidas_usadas($nuevo);
-  $antes = $anterior ? subidas_usadas($anterior) : [];
-  foreach (glob($cfg['carpeta'] . '/*') ?: [] as $f) {
-    $n = basename($f);
-    if (!preg_match('/\.(webp|png|jpe?g|gif)$/i', $n) || isset($usadas[$n])) continue;
-    if (isset($antes[$n]) || @filemtime($f) < time() - 86400) @unlink($f);
-  }
+  // Los perfiles, respaldos y la configuración de fábrica conservan sus fotografías.
+  // La limpieza física debe comprobar todas esas referencias antes de eliminar archivos.
 }
 
 /* Reescribe js/catalogo-inicial.js con el catálogo guardado (si 'sincronizar_codigo' está activo).

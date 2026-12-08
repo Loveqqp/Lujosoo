@@ -312,3 +312,24 @@ dialog::backdrop{background:rgba(3,10,6,.78)}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   #fondo::before,.luces i{animation:none!important}
 }
+/* Movimiento suave inspirado en iOS; se respeta la preferencia de accesibilidad. */
+:root{--resorte:cubic-bezier(.22,1,.36,1)}
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ .btn,.cab-btn,button,.perfil-config{transition:transform .35s var(--resorte),box-shadow .35s var(--resorte),background-color .2s}
+ .btn:active,.cab-btn:active,button:active{transform:scale(.96)}
+ dialog[open]{animation:ios-hoja .4s var(--resorte)}
+ .toast{animation:ios-aviso .45s var(--resorte)}
+ .adm-trabajo>*,main>.contenedor{animation:ios-entrada .55s var(--resorte) both}
+ .ios-visible{animation:ios-entrada .7s var(--resorte) both}
+ @media(hover:hover){.perfil-config:hover{transform:translateY(-4px);box-shadow:0 16px 40px #0002}}
+ @keyframes ios-entrada{from{opacity:0;translate:0 16px}to{opacity:1;translate:0 0}}
+ @keyframes ios-hoja{from{opacity:0;transform:translateY(24px) scale(.97)}to{opacity:1;transform:none}}
+ @keyframes ios-aviso{from{opacity:0;translate:0 14px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:ios-salida .15s ease both}
+ ::view-transition-new(root){animation:ios-entrada .35s var(--resorte) both}
+ @keyframes ios-salida{to{opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{outline:2px solid var(--rojo);outline-offset:2px}

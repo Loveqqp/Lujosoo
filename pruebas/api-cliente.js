@@ -12,5 +12,5 @@ module.exports = function cliente(base){
     if (j.csrf) csrf = j.csrf;
     return { status: r.status, j };
   }
-  return { pedir, async login(u, p){ await pedir('api/auth.php'); return pedir('api/auth.php', { json: { accion: 'entrar', usuario: u, contrasena: p } }); } };
+  return { get cookie(){return cookie;}, get csrf(){return csrf;}, pedir, async login(u, p){ await pedir('api/auth.php'); return pedir('api/auth.php', { json: { accion: 'entrar', usuario: u, contrasena: p } }); } };
 };

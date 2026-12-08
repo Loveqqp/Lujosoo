@@ -46,5 +46,6 @@ Admin.vista("resumen", {
         ${pendientes.length ? `<section class="bloque"><h2>Pendientes</h2><ul class="pendientes">${pendientes.join("")}</ul></section>` : ""}
         ${Almacen.modo === "local" ? `<div class="aviso">${I("alerta")}<div><b>Estás sin servidor.</b> Lo que guardes solo queda en este navegador. Para que lo vean tus clientes, abre la tienda con XAMPP (http://localhost/lujoso/) o descarga el catálogo en <a href="admin/index.html#respaldo">Respaldo</a>.</div></div>` : ""}
       </div>`;
+    Almacen.api("api/pedidos.php").then(r=>{const e=r.estadisticas;const cont=document.createElement("section");cont.className="bloque";cont.innerHTML=`<h2>Actividad real de la tienda</h2><p>${e.clientes} clientes · ${e.pedidos} pedidos generados · ${e.promociones} promociones activas · ${e.disponibles} productos disponibles</p><p>${e.estados.map(x=>esc(x.estado)+": "+x.total).join(" · ")||"Sin pedidos"}</p>`;t.append(cont);}).catch(e=>Util.toast(e.message,"error"));
   }
 });

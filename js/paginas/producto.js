@@ -43,9 +43,9 @@
 
   /* ---------- Variantes ---------- */
   const vars = p.variantes;
-  const conPrecio = vars.filter(v => v.precio > 0);
+  const conPrecio = vars.filter(v => (v.precio > 0 || v.promocion));
   const agotada = v => !p.disponible || v.existencia === 0;
-  let elegida = vars.find(v => !agotada(v) && v.precio > 0) || vars[0] || null;
+  let elegida = vars.find(v => !agotada(v) && (v.precio > 0 || v.promocion)) || vars[0] || null;
   const unaSola = vars.length === 1;
 
   const etiquetas = [
@@ -67,14 +67,14 @@
     </div>
     <div class="ficha">
       <div class="etiquetas">${etiquetas}</div>
-      <h1>${esc(p.nombre)}</h1>
+      <h1>${esc(p.nombre)}</h1><button class="btn suave" type="button" id="favProducto" aria-pressed="false">♡ Guardar favorito</button>
       ${p.descripcion ? `<p class="descripcion">${esc(p.descripcion)}</p>` : ""}
       ${p.mismoPrecio.length ? `<p class="mismo">Mismo precio que: ${p.mismoPrecio.map(o => `<a href="${Tarjetas.url.producto(o.id)}">${esc(o.nombre)}</a>`).join(", ")}</p>` : ""}
       <form class="caja-compra" id="compra">
         <div class="precio-grande num" id="precioElegido" aria-live="polite"></div>
         ${vars.length && !(unaSola && !vars[0].nombre) ? `<fieldset class="variantes"><legend>${p.listaInfo ? "Presentación" : "Elige una opción"}</legend>
           ${vars.map(v => `<label class="variante${agotada(v) ? " agotada" : ""}"><input type="radio" name="variante" value="${esc(v.id)}"${elegida && v.id === elegida.id ? " checked" : ""}${agotada(v) ? " disabled" : ""}>
-            <b>${esc(v.nombre)}</b><span class="num">${v.precio > 0 ? Util.dinero(v.precio) : "Consultar"}</span>
+            <b>${esc(v.nombre)}</b><span class="num">${(v.precio > 0 || v.promocion) ? Util.dinero(v.precio) : "Consultar"}</span>
             ${agotada(v) && p.disponible ? `<small style="color:var(--rojo)">Agotado</small>` : v.ahorro ? `<small>${v.ahorro}% menos por ${esc(p.listaInfo && p.listaInfo.unidad || "unidad")}</small>` : v.existencia > 0 && v.existencia <= 5 ? `<small>Quedan ${v.existencia}</small>` : ""}</label>`).join("")}
         </fieldset>` : ""}
         <div class="fila-compra">
@@ -89,17 +89,20 @@
     </div>
   </article>`;
   Visual.marcarCargadas(cont);
+  const pintarFav=()=>{const activo=Cliente.cuenta?.favoritos.includes(p.id);$("#favProducto").textContent=activo?"♥ En favoritos":"♡ Guardar favorito";$("#favProducto").setAttribute("aria-pressed",String(!!activo));};
+  Cliente.preparar().then(pintarFav).catch(()=>{});
+  $("#favProducto").onclick=async()=>{try{await Cliente.favorito(p.id,!Cliente.cuenta?.favoritos.includes(p.id));pintarFav();}catch(e){Util.toast(e.message,"error");}};
 
   /* ---------- Interacción ---------- */
   const cant = $("#cantidad");
   const cantidad = () => Math.max(1, Math.min(999, Math.round(+cant.value) || 1));
   function actualizar(){
     const n = cantidad();
-    const pr = elegida && elegida.precio > 0 ? elegida.precio : null;
-    $("#precioElegido").innerHTML = pr
+    const pr = elegida && (elegida.precio > 0 || elegida.promocion) ? elegida.precio : null;
+    $("#precioElegido").innerHTML = pr !== null
       ? `${Util.dinero(pr * n)}${n > 1 ? `<small>${n} × ${Util.dinero(pr)}</small>` : conPrecio.length > 1 && !elegida ? "<small>desde</small>" : ""}`
       : `<span style="font-size:var(--t-l)">Precio a consultar</span>`;
-    const texto = `Hola ${sitio.nombre}, me interesa: ${n} × ${p.nombre}${elegida && elegida.nombre ? ` (${elegida.nombre})` : ""}${pr ? ` — ${Util.dinero(pr * n)}` : ""}. ¿Está disponible?\n${location.href}`;
+    const texto = `Hola ${sitio.nombre}, me interesa: ${n} × ${p.nombre}${elegida && elegida.nombre ? ` (${elegida.nombre})` : ""}${pr !== null ? ` — ${Util.dinero(pr * n)}` : ""}. ¿Está disponible?\n${location.href}`;
     const wa = Pedido.whatsapp(contacto.whatsapp, texto), b = $("#btnWhats");
     b.hidden = !wa; if (wa) b.href = wa;
     $("#btnAgregar").disabled = !p.disponible || (elegida && agotada(elegida));

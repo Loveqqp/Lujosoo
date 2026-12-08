@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS categories(id TEXT PRIMARY KEY, nombre TEXT NOT NULL, activa INTEGER NOT NULL, orden INTEGER NOT NULL, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS price_lists(id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id) ON DELETE CASCADE, value TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS products(id TEXT PRIMARY KEY, category_id TEXT NOT NULL REFERENCES categories(id), nombre TEXT NOT NULL, activo INTEGER NOT NULL, disponible INTEGER NOT NULL, orden INTEGER NOT NULL, value TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS products_category_order ON products(category_id,activo,orden);
+CREATE TABLE IF NOT EXISTS product_variants(product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE, id TEXT NOT NULL, nombre TEXT NOT NULL, precio_centavos INTEGER NOT NULL CHECK(precio_centavos>=0), existencia INTEGER, PRIMARY KEY(product_id,id));
+CREATE TABLE IF NOT EXISTS product_images(product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE, posicion INTEGER NOT NULL, ruta TEXT NOT NULL, PRIMARY KEY(product_id,posicion));
+CREATE TABLE IF NOT EXISTS promotions(id TEXT PRIMARY KEY, titulo TEXT NOT NULL, activa INTEGER NOT NULL, inicio TEXT NOT NULL, fin TEXT NOT NULL, prioridad INTEGER NOT NULL, value TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS promotions_schedule ON promotions(activa,inicio,fin);
+CREATE TABLE IF NOT EXISTS promotion_products(promotion_id TEXT NOT NULL REFERENCES promotions(id) ON DELETE CASCADE, product_id TEXT NOT NULL REFERENCES products(id) ON DELETE CASCADE, PRIMARY KEY(promotion_id,product_id));
+CREATE TABLE IF NOT EXISTS store_sections(id TEXT PRIMARY KEY, posicion INTEGER NOT NULL, visible INTEGER NOT NULL);

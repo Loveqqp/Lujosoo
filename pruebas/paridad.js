@@ -8,12 +8,12 @@
    Uso (Node.js 18 o superior, con XAMPP encendido):
        node pruebas/paridad.js http://localhost/lujoso/ [usuario] [contraseña]
    Usa la cuenta de administrador para leer el catálogo completo
-   (por defecto Admin / Admin123).
+   (contraseña en LUJOSO_TEST_PASSWORD).
    ============================================================================ */
 const path = require('path');
 const cargar = require('./cargar'), cliente = require('./api-cliente');
 const BASE = (process.argv[2] || 'http://localhost/lujoso/').replace(/\/?$/, '/'), RAIZ = path.join(__dirname, '..');
-const USUARIO = process.argv[3] || 'Admin', CLAVE = process.argv[4] || 'Admin123';
+const USUARIO = process.argv[3] || 'Admin', CLAVE = process.env.LUJOSO_TEST_PASSWORD || process.argv[4];
 const ctx = cargar(RAIZ, ['js/core/utilidades.js', 'js/core/modelo.js', 'js/core/consultas.js']);
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x);
 function diff(a, b, ruta = ''){

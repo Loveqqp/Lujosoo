@@ -29,6 +29,12 @@ if ($accion === 'entrar') {
   $usuario = trim((string) ($in['usuario'] ?? ''));
   $clave = (string) ($in['contrasena'] ?? '');
   if ($usuario === '' || $clave === '') error_json('Escribe tu usuario y tu contraseña.');
+  $pdo = bd();
+  $key = 'intentos-' . hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|' . strtolower($usuario));
+  $lim = json_decode(ajuste_leer($pdo, $key) ?: '', true) ?: ['n'=>0,'hasta'=>time()+900];
+  if ($lim['hasta'] < time()) $lim = ['n'=>0,'hasta'=>time()+900];
+  if ($lim['n'] >= 10) error_json('Demasiados intentos. Espera 15 minutos.',429);
+  $lim['n']++; ajuste_escribir($pdo, $key, json_encode($lim));
   $st = bd()->prepare('SELECT * FROM usuarios WHERE LOWER(usuario) = LOWER(?)');
   $st->execute([$usuario]);
   $u = $st->fetch();
@@ -39,6 +45,7 @@ if ($accion === 'entrar') {
   if (password_needs_rehash($u['clave_hash'], PASSWORD_DEFAULT)) {
     bd()->prepare('UPDATE usuarios SET clave_hash = ? WHERE id = ?')->execute([password_hash($clave, PASSWORD_DEFAULT), $u['id']]);
   }
+  $pdo->prepare('DELETE FROM ajustes_sitio WHERE clave = ?')->execute([$key]);
   session_regenerate_id(true);
   $_SESSION['usuario'] = publico($u);
   // "ci" = el administrador sigue usando la contraseña inicial de api/config.php (el panel le pide cambiarla)
@@ -53,7 +60,7 @@ if ($accion === 'registrar') {
   $clave = (string) ($in['contrasena'] ?? '');
   if ($nombre === '') error_json('Escribe tu nombre.');
   if (!preg_match('/^[A-Za-z0-9_.-]{3,20}$/', $usuario)) error_json('El usuario debe tener de 3 a 20 letras o números, sin espacios.');
-  if (strlen($clave) < 6) error_json('La contraseña debe tener al menos 6 caracteres.');
+  if (strlen($clave) < 8) error_json('La contraseña debe tener al menos 8 caracteres.');
   $st = bd()->prepare('SELECT COUNT(*) FROM usuarios WHERE LOWER(usuario) = LOWER(?)');
   $st->execute([$usuario]);
   if ($st->fetchColumn()) error_json('Ese usuario ya existe. Elige otro.', 409);
@@ -70,7 +77,7 @@ if ($accion === 'cambiar_clave') {
   $u = usuario_actual();
   if (!$u) error_json('Inicia sesión para cambiar tu contraseña.', 401);
   $nueva = (string) ($in['nueva'] ?? '');
-  if (strlen($nueva) < 6) error_json('La contraseña nueva debe tener al menos 6 caracteres.');
+  if (strlen($nueva) < 8) error_json('La contraseña nueva debe tener al menos 8 caracteres.');
   $st = bd()->prepare('SELECT * FROM usuarios WHERE id = ?');
   $st->execute([$u['id']]);
   $fila = $st->fetch();

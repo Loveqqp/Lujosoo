@@ -24,7 +24,7 @@
 "use strict";
 
 window.Pedido = (() => {
-  const CLAVE = "lujoso-pedido";
+  let CLAVE = "lujoso-pedido";
   const oyentes = [];
   const clave = r => r.id + "|" + (r.variante || "");
   function renglones(){ const l = Util.guardado.leer(CLAVE, []); return Array.isArray(l) ? l.filter(r => r && r.id && r.cantidad > 0) : []; }
@@ -49,10 +49,10 @@ window.Pedido = (() => {
   /* Texto del pedido para WhatsApp o correo.
      o = { tienda, nombre, nota } (todo opcional) */
   function mensaje(l, o = {}){
-    const lineas = l.map(r => `• ${r.cantidad} × ${r.nombre}${r.varianteNombre ? " (" + r.varianteNombre + ")" : ""}${r.precio ? " — " + Util.dinero(r.precio * r.cantidad) : ""}`);
+    const lineas = l.map(r => `• ${r.cantidad} × ${r.nombre}${r.varianteNombre ? " (" + r.varianteNombre + ")" : ""}${r.precio || r.precioConfirmado ? " — " + Util.dinero(r.precio * r.cantidad) : ""}`);
     const total = l.reduce((a, r) => a + (r.precio || 0) * r.cantidad, 0);
     return `Hola ${o.tienda || "Lujoso"}, quiero hacer este pedido:\n\n${lineas.join("\n")}\n\n`
-      + (total ? "Total aproximado: " + Util.dinero(total) + "\n" : "")
+      + (total || l.some(r=>r.precioConfirmado) ? "Total aproximado: " + Util.dinero(total) + "\n" : "")
       + (o.nombre ? "Mi nombre: " + o.nombre + "\n" : "")
       + (o.nota ? "Comentarios: " + o.nota + "\n" : "")
       + "¿Me confirman disponibilidad y entrega? Gracias.";
@@ -68,5 +68,5 @@ window.Pedido = (() => {
   // Otra pestaña cambió el pedido: avisar para actualizar el contador
   addEventListener("storage", e => { if (e.key === CLAVE){ const l = renglones(); oyentes.forEach(fn => fn(l)); } });
 
-  return { renglones, agregar, cambiar, quitar, vaciar, piezas, clave, mensaje, whatsapp, correo, alCambiar: fn => oyentes.push(fn) };
+  return { usarCuenta: (id,rows)=>{CLAVE=id?"lujoso-pedido-"+id:"lujoso-pedido";if(rows)guardar(rows);else oyentes.forEach(fn=>fn(renglones()));}, reemplazar:guardar, renglones, agregar, cambiar, quitar, vaciar, piezas, clave, mensaje, whatsapp, correo, alCambiar: fn => oyentes.push(fn) };
 })();

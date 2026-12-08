@@ -47,7 +47,7 @@ window.Layout = (() => {
   }
 
   function cuentaHTML(){
-    if (!usuario) return `<a class="cab-btn" href="cuenta.html?volver=${encodeURIComponent(aqui())}">${I("usuario")}<span class="txt">Entrar</span></a>`;
+    if (!usuario) return `<a class="cab-btn" href="perfil.html">${I("usuario")}<span class="txt">Invitado</span></a>`;
     const nombre = usuario.n || usuario.u, admin = Sesion.esAdmin(usuario);
     return `<button class="cab-btn" type="button" id="btnUsuario" aria-expanded="false" aria-haspopup="true"><span class="avatar${admin ? " admin" : ""}">${esc(nombre.trim().charAt(0).toUpperCase())}</span><span class="txt">${esc(nombre.split(" ")[0])}</span></button>
       <div class="desplegable" id="desplegableUsuario" hidden>
@@ -70,7 +70,7 @@ window.Layout = (() => {
           <li><a href="carrito.html">Mi pedido</a></li><li><a href="${usuario ? "perfil.html" : "cuenta.html"}">Mi cuenta</a></li></ul></div>
         <div><h2>Categorías</h2><ul>${menu.map(m => `<li><a href="categoria.html?id=${encodeURIComponent(m.id)}">${esc(m.nombre)}</a></li>`).join("") || '<li class="apagado">—</li>'}</ul></div>
         <div><h2>Contacto</h2><ul class="contacto-pie">
-          ${con.whatsapp ? `<li>${I("whatsapp")}<a href="${esc(Pedido.whatsapp(con.whatsapp, "Hola, tengo una pregunta."))}" target="_blank" rel="noopener">${esc(con.whatsapp)}</a></li>` : ""}
+          ${con.facebook?`<li><a href="${esc(con.facebook)}" target="_blank" rel="noopener">Facebook</a></li>`:""}${con.instagram?`<li><a href="${esc(con.instagram)}" target="_blank" rel="noopener">Instagram</a></li>`:""}${con.whatsapp ? `<li>${I("whatsapp")}<a href="${esc(Pedido.whatsapp(con.whatsapp, "Hola, tengo una pregunta."))}" target="_blank" rel="noopener">${esc(con.whatsapp)}</a></li>` : ""}
           ${con.correo ? `<li>${I("correo")}<a href="mailto:${esc(con.correo)}">${esc(con.correo)}</a></li>` : ""}
           ${con.horario ? `<li>${I("reloj")}<span>${esc(con.horario)}</span></li>` : ""}
           ${con.direccion ? `<li>${I("ubicacion")}<span>${esc(con.direccion)}</span></li>` : ""}
@@ -156,13 +156,15 @@ window.Layout = (() => {
     Buscador.montar($("#buscador"));
     contarPedido(false);
     eventos();
-    Sesion.actual().then(usarSesion);
+    Sesion.actual().then(usarSesion).catch(e=>console.warn(e.message));
+    Cliente.preparar().catch(e=>Util.toast(e.message,"error"));
   }
 
   /* Datos comunes que llegan con la respuesta de cada página. */
   function usarBase(b){
     if (!b) return;
     base = b;
+    if(b.sitio.logo){const marca=$("#cabecera .marca");const logo=marca?.querySelector("svg,img");if(logo){const im=document.createElement("img");im.src=Visual.resolver(b.sitio.logo);im.alt="";im.width=38;im.height=38;logo.replaceWith(im);}}
     Visual.usarSitio(b.sitio);
     $$("[data-nombre-tienda]").forEach(el => el.textContent = b.sitio.nombre);
     $("#pie").innerHTML = pieHTML();

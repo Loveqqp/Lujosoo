@@ -29,4 +29,6 @@ $nombre = nombre_archivo($_POST['nombre'] ?? 'foto') . '-' . bin2hex(random_byte
 if (!is_dir($cfg['carpeta']) && !mkdir($cfg['carpeta'], 0775, true)) error_json('No existe la carpeta uploads/ y no se pudo crear.', 500);
 if (!move_uploaded_file($f['tmp_name'], $cfg['carpeta'] . '/' . $nombre)) error_json('No se pudo guardar la foto. Revisa que la carpeta uploads/ tenga permiso de escritura.', 500);
 
+$publico = __DIR__ . '/../.runtime/public/uploads';
+if (PHP_SAPI === 'cli-server' && is_dir($publico) && !copy($cfg['carpeta'] . '/' . $nombre, $publico . '/' . $nombre)) error_json('No se pudo publicar la imagen.',500);
 responder(['ok' => true, 'ruta' => $cfg['ruta_publica'] . '/' . $nombre]);

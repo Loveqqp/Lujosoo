@@ -10,6 +10,7 @@
 "use strict";
 
 (async () => {
+  await Cliente.preparar().catch(e=>Util.toast(e.message,"error"));
   Layout.iniciar("");
   Layout.titulo("Mi pedido");
   const cont = $("#pedido");
@@ -32,7 +33,7 @@
       if (!p) return Object.assign({}, r, { estado: consultaOk ? "sin-producto" : "ok" });
       const v = r.variante ? p.variantes.find(x => x.id === r.variante) : null;
       if (r.variante && !v) return Object.assign({}, r, { estado: "sin-variante", nombre: p.nombre });
-      return Object.assign({}, r, { nombre: p.nombre, varianteNombre: v ? v.nombre : r.varianteNombre, precio: v ? v.precio : (p.desde || 0),
+      return Object.assign({}, r, { nombre: p.nombre, varianteNombre: v ? v.nombre : r.varianteNombre, precio: v ? v.precio : (p.desde || 0), precioConfirmado:!!v&&(v.precio>0||v.promocion),
         imagen: p.imagen, dibujo: p.dibujo, respaldo: p.respaldo, ajustes: p.ajustes, estado: !p.disponible || (v && v.existencia === 0) ? "agotado" : "ok" });
     });
   }
@@ -45,7 +46,7 @@
     }
     const validos = l.filter(r => r.estado === "ok");
     const total = validos.reduce((a, r) => a + (r.precio || 0) * r.cantidad, 0);
-    const sinPrecio = validos.some(r => !r.precio);
+    const sinPrecio = validos.some(r => !r.precio&&!r.precioConfirmado);
     const con = base ? base.contenido.contacto : {};
     const avisos = { "sin-producto": "Este producto ya no está disponible.", "sin-variante": "Esta presentación ya no existe. Quítala y elige otra.", "agotado": "Agotado por ahora." };
     const nombreGuardado = cont.querySelector("#pNombre") ? cont.querySelector("#pNombre").value : (usuario ? (usuario.n || usuario.u) : "");
@@ -56,11 +57,11 @@
         return `<li class="renglon">
           <a class="marco-foto sec-miniatura" href="${Tarjetas.url.producto(r.id)}" tabindex="-1" aria-hidden="true">${Visual.producto({ id: r.id, nombre: r.nombre, imagen: r.imagen, dibujo: r.dibujo, respaldo: r.respaldo, ajustes: r.ajustes }, "miniatura", { alt: "" })}</a>
           <div><h3><a href="${Tarjetas.url.producto(r.id)}">${esc(r.nombre)}</a></h3>
-            <p class="detalle">${r.varianteNombre ? esc(r.varianteNombre) + " · " : ""}${r.precio ? Util.dinero(r.precio) + " c/u" : "Precio a consultar"}</p>
+            <p class="detalle">${r.varianteNombre ? esc(r.varianteNombre) + " · " : ""}${r.precio || r.precioConfirmado ? Util.dinero(r.precio) + " c/u" : "Precio a consultar"}</p>
             ${r.estado !== "ok" ? `<p class="error-campo">${avisos[r.estado]}</p>` : ""}</div>
           <div class="controles">
             <div class="cantidad" role="group" aria-label="Cantidad de ${esc(r.nombre)}"><button type="button" data-menos="${esc(k)}" aria-label="Menos">${Visual.icono("menos")}</button><input type="number" min="1" max="999" value="${r.cantidad}" data-cant="${esc(k)}" aria-label="Cantidad"><button type="button" data-mas="${esc(k)}" aria-label="Más">${Visual.icono("mas")}</button></div>
-            <span class="subtotal num">${r.estado === "ok" && r.precio ? Util.dinero(r.precio * r.cantidad) : ""}</span>
+            <span class="subtotal num">${r.estado === "ok" && (r.precio || r.precioConfirmado) ? Util.dinero(r.precio * r.cantidad) : ""}</span>
             <button class="btn chico peligro" type="button" data-quitar="${esc(k)}">${Visual.icono("basura")}Quitar</button>
           </div></li>`;
       }).join("")}</ul>
@@ -104,6 +105,23 @@
     else if (b.dataset.quitar){ Pedido.quitar(b.dataset.quitar); dibujar(); Util.toast("Producto quitado del pedido."); }
     else if (b.id === "vaciar") Util.confirmar(b, "¿Vaciar todo? Toca otra vez", () => { Pedido.vaciar(); dibujar(); });
     else if (b.id === "copiarPedido") navigator.clipboard.writeText(texto()).then(() => Util.toast("Pedido copiado. Pégalo en tu mensaje.", "ok"), () => Util.toast("No se pudo copiar en este navegador.", "error"));
+  });
+  cont.addEventListener("click",async e=>{
+    const link=e.target.closest("#enviarWhats,#enviarCorreo");if(!link)return;e.preventDefault();if(link.dataset.ocupado)return;
+    link.dataset.ocupado="1";link.setAttribute("aria-busy","true");
+    const ventana=link.id==="enviarWhats"?window.open("about:blank","_blank"):null;
+    try{
+      await Cliente.sincronizar();
+      const items=Pedido.renglones().map(x=>({id:x.id,variante:x.variante||"",cantidad:x.cantidad}));
+      const firma=JSON.stringify({items,nombre:$("#pNombre").value,nota:$("#pNota").value});
+      let ref=Util.guardado.leer("lujoso-envio-pedido");if(!ref||ref.firma!==firma){ref={firma,clave:crypto.randomUUID()};Util.guardado.escribir("lujoso-envio-pedido",ref);}
+      const {pedido}=await Cliente.post({accion:"pedido",clave:ref.clave,items,nombre:$("#pNombre").value,nota:$("#pNota").value});
+      const rows=pedido.items.map(x=>({...x,precio:x.precio_centavos/100,precioConfirmado:true}));
+      const mensaje="Pedido #"+pedido.id.slice(0,8).toUpperCase()+"\n\n"+Pedido.mensaje(rows,{tienda:base.sitio.nombre,nombre:pedido.nombre,nota:pedido.nota});
+      const url=link.id==="enviarWhats"?Pedido.whatsapp(base.contenido.contacto.whatsapp,mensaje):Pedido.correo(base.contenido.contacto.correo,mensaje);
+      if(ventana){ventana.opener=null;ventana.location.href=url;}else location.href=url;
+      Util.toast("Pedido guardado. El negocio debe confirmar la disponibilidad.","ok");
+    }catch(x){ventana?.close();Util.toast(x.message,"error");}finally{delete link.dataset.ocupado;link.removeAttribute("aria-busy");}
   });
   dibujar();
 })();

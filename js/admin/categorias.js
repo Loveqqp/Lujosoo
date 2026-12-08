@@ -40,7 +40,7 @@
           <td class="acc-td"><div class="acc">
             <button class="btn icono chico suave" type="button" data-orden="-1" data-id="${esc(x.id)}" aria-label="Subir"${i === 0 ? " disabled" : ""}>${I("arriba")}</button>
             <button class="btn icono chico suave" type="button" data-orden="1" data-id="${esc(x.id)}" aria-label="Bajar"${i === cats.length - 1 ? " disabled" : ""}>${I("abajo")}</button>
-            <a class="btn chico suave" href="admin/index.html#categorias/editar/${encodeURIComponent(x.id)}">${I("editar")}Editar</a>
+            ${n(x.id)&&cats.length>1?`<button class="btn chico suave" data-mover-categoria="${esc(x.id)}">Mover productos y eliminar</button>`:""}<a class="btn chico suave" href="admin/index.html#categorias/editar/${encodeURIComponent(x.id)}">${I("editar")}Editar</a>
             <a class="btn chico suave" href="categoria.html?id=${encodeURIComponent(x.id)}" target="_blank" rel="noopener">${I("ojo")}Ver</a>
           </div></td></tr>`).join("")}</tbody></table></div>`
       : Tarjetas.vacio({ icono: "etiqueta", titulo: "Todavía no hay categorías", texto: "Crea la primera para empezar a agregar productos.", accion: { href: "admin/index.html#categorias/nueva", txt: "Nueva categoría" } })}`;

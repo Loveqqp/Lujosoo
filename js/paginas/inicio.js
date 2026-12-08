@@ -125,6 +125,8 @@
     navigator.clipboard.writeText(b.dataset.copiar).then(() => { b.textContent = "Copiado"; setTimeout(() => b.textContent = "Copiar", 2000); }, () => Util.toast("No se pudo copiar. Selecciona el texto y cópialo a mano."));
   });
 
+  const main=$("#contenido");const seccionPortada=main.querySelector(".portada");if(seccionPortada)seccionPortada.id="portada";
+  for(const sec of sitio.secciones||[]){const el=document.getElementById(sec.id);if(el&&el.parentElement===main){if(!sec.visible)el.hidden=true;main.append(el);}}
   Visual.marcarCargadas();
   if (location.hash){ const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
 })();

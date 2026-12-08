@@ -1,15 +1,24 @@
 @echo off
-REM ============================================================================
-REM Inicia Lujoso en tu computadora con base de datos (Windows).
-REM Requisito: XAMPP con MySQL encendido (panel de XAMPP -> MySQL -> Start).
-REM Lo normal es usar Apache de XAMPP: http://localhost/lujoso/ (ver README.md).
-REM Doble clic en este archivo y abre http://localhost:8000 en tu navegador.
-REM ============================================================================
+setlocal
 cd /d "%~dp0"
-set PHP=php
-where php >nul 2>nul || set PHP=C:\xampp\php\php.exe
-if not exist "%PHP%" where php >nul 2>nul || (echo No se encontro PHP. Instala XAMPP desde https://www.apachefriends.org & pause & exit /b)
-echo Lujoso corriendo en http://localhost:8000  (cierra esta ventana para detenerlo)
-start "" http://localhost:8000
-"%PHP%" -S localhost:8000 router.php
-pause
+where node >nul 2>nul
+if errorlevel 1 (echo Instala Node.js LTS para iniciar Lujoso. & pause & exit /b 1)
+node -e "if (Number(process.versions.node.split('.')[0]) < 22) { console.error('Usa Node.js 22 o superior.'); process.exit(1); }"
+if errorlevel 1 (pause & exit /b 1)
+set "NODE_USE_SYSTEM_CA=1"
+node -e "const fs=require('fs');try{require.resolve('wrangler');require.resolve('fflate');require.resolve('bcryptjs');if(fs.statSync('package-lock.json').mtimeMs>fs.statSync('node_modules/.package-lock.json').mtimeMs)process.exit(1);}catch(e){process.exit(1);}"
+if errorlevel 1 (
+ call npm ci
+ if errorlevel 1 (pause & exit /b 1)
+)
+call npm run build
+if errorlevel 1 (pause & exit /b 1)
+call npm run migrate:local
+if errorlevel 1 (pause & exit /b 1)
+node "scripts/preparar-catalogo.cjs"
+if errorlevel 1 (pause & exit /b 1)
+node "scripts/preparar-cuenta-local.cjs"
+if errorlevel 1 (pause & exit /b 1)
+echo Usa Admin y tu contrasena. Para cerrar el servidor presiona Ctrl+C.
+node "scripts/iniciar-local.cjs"
+if errorlevel 1 pause

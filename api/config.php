@@ -21,7 +21,7 @@
 return [
 
   'bd' => [
-    'tipo' => 'mysql',                                    // 'mysql' o 'sqlite'
+    'tipo' => 'sqlite',                                    // 'mysql' o 'sqlite'
 
     // MySQL / MariaDB
     'mysql' => [
@@ -42,8 +42,8 @@ return [
   // Cuenta de administrador que se crea la primera vez
   'admin_inicial' => [
     'usuario'    => 'Admin',
-    'nombre'     => 'Administrador',
-    'contrasena' => 'Admin123',
+    'nombre'     => 'Admin',
+    'contrasena' => getenv('LUJOSO_ADMIN_PASSWORD') ?: '',
   ],
 
   // ¿Los visitantes pueden crear su propia cuenta de cliente?

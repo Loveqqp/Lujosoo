@@ -27,13 +27,17 @@ function sesion(): void {
   $raiz = rtrim(str_replace('\\', '/', dirname(dirname($_SERVER['SCRIPT_NAME'] ?? '/api/x.php'))), '/') . '/';
   session_name('lujoso_' . substr(md5(__DIR__), 0, 8));
   session_set_cookie_params([
-    'lifetime' => 0,
+    'lifetime' => 604800,
     'path'     => $raiz,
     'httponly' => true,
     'samesite' => 'Lax',
     'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off',
   ]);
+  ini_set('session.gc_maxlifetime', '604800');
+  ini_set('session.use_strict_mode', '1');
   session_start();
+  if (isset($_SESSION['vence']) && $_SESSION['vence'] < time()) $_SESSION = [];
+  if (!isset($_SESSION['vence'])) $_SESSION['vence'] = time() + 604800;
   if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(16));
 }
 
@@ -49,7 +53,9 @@ function error_json(string $mensaje, int $codigo = 400): void { responder(['ok' 
 
 /* Cuerpo JSON de la petición. */
 function entrada(): array {
-  $j = json_decode((string) file_get_contents('php://input'), true);
+  $raw = (string) file_get_contents('php://input', false, null, 0, 2097153);
+  if (strlen($raw) > 2097152) error_json('El JSON supera 2 MB.',413);
+  $j = json_decode($raw, true);
   return is_array($j) ? $j : [];
 }
 

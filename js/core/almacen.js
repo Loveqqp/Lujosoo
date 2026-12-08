@@ -41,6 +41,7 @@ window.Almacen = (() => {
     claude: "Modo claude.ai: al guardar se publica una nueva versión de la página.",
     local: "Modo local (sin servidor): lo que guardas queda solo en este navegador. Usa “Descargar catálogo” para llevarlo a tu sitio."
   };
+  const perfilEdicion=()=>{try{return sessionStorage.getItem("lujoso-perfil-edicion")||"";}catch{return "";}};
   const estado = { modo: "", csrf: "", sesion: undefined, registro: true };
   let promesaModo = null;
 
@@ -56,11 +57,12 @@ window.Almacen = (() => {
           const j = await r.json();
           if (j && j.app === "lujoso"){
             estado.modo = "servidor"; estado.csrf = j.csrf || "";
-            estado.sesion = j.usuario || null; estado.registro = j.registro !== false;
+            estado.sesion = j.usuario || null; estado.registro = j.registro !== false; estado.turnstile=j.turnstile||"";
             return estado.modo;
           }
         } catch(e){ /* sin PHP: se sigue con los otros modos */ }
       }
+      if(location.protocol!=="file:" && !["localhost","127.0.0.1","[::1]"].includes(location.hostname)) throw new Error("No está disponible el servidor de cuentas. Intenta de nuevo más tarde.");
       estado.modo = window.claude && typeof window.claude.use === "function" ? "claude" : "local";
       return estado.modo;
     })();
@@ -137,7 +139,7 @@ window.Almacen = (() => {
   async function admin(accion, datos = {}){
     await detectar();
     if (estado.modo === "servidor"){
-      const j = await api("api/admin.php", { json: Object.assign({ accion }, datos) });
+      const j = await api("api/admin.php"+(perfilEdicion()?"?perfil="+encodeURIComponent(perfilEdicion()):""), { json: Object.assign({ accion }, datos) });
       local = null;
       return { catalogo: Modelo.normalizar(j.catalogo), mensaje: j.mensaje || "Guardado. Tus clientes ya ven los cambios.", id: j.id || null };
     }
@@ -154,7 +156,7 @@ window.Almacen = (() => {
   /* Catálogo completo para el panel (incluye productos y categorías ocultos). */
   async function catalogoAdmin(){
     await detectar();
-    if (estado.modo === "servidor") return Modelo.normalizar((await api("api/catalogo.php?accion=todo")).catalogo);
+    if (estado.modo === "servidor") return Modelo.normalizar((await api("api/catalogo.php?accion=todo"+(perfilEdicion()?"&perfil="+encodeURIComponent(perfilEdicion()):""))).catalogo);
     return Util.clone(await catalogoLocal());
   }
 

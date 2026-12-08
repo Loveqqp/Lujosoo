@@ -214,7 +214,7 @@ window.Visual = (() => {
     im.onerror = () => console.warn("Lujoso: no se encontró la imagen de fondo", p);
     im.src = url;
   }
-  function usarSitio(s){ sitio = s || {}; aplicarFondo(); }
+  function usarSitio(s){ sitio = s || {}; for(const [k,v] of [["--oro",sitio.colorPrincipal],["--monte",sitio.colorFondo],["--crema",sitio.colorTexto],["--hoja",sitio.colorSuperficie]]){ if(/^#[0-9a-f]{6}$/i.test(v||"")) document.documentElement.style.setProperty(k,v); else document.documentElement.style.removeProperty(k); } aplicarFondo(); }
 
   return {
     usarSitio, get sitio(){ return sitio; }, imgSitio, encajeGeneral, fotoDe, resolver,

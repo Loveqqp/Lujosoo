@@ -91,7 +91,7 @@ function bd_preparar_ahora(PDO $pdo): void {
   $sql = preg_replace('/--[^\n]*/', '', (string) file_get_contents($archivo));
   foreach (array_filter(array_map('trim', explode(';', $sql))) as $sentencia) $pdo->exec($sentencia);
 
-  if (!$pdo->query("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin'")->fetchColumn()) {
+  if (!$pdo->query("SELECT COUNT(*) FROM usuarios WHERE rol = 'admin'")->fetchColumn() && config()['admin_inicial']['contrasena'] !== '') {
     $a = config()['admin_inicial'];
     $pdo->prepare('INSERT INTO usuarios (usuario, nombre, clave_hash, rol, creado) VALUES (?, ?, ?, ?, ?)')
         ->execute([$a['usuario'], $a['nombre'], password_hash($a['contrasena'], PASSWORD_DEFAULT), 'admin', date('c')]);
