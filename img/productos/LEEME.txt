@@ -1,0 +1,16 @@
+CARPETA img/productos/
+======================
+Lo más fácil es subir las fotos desde el panel (Productos → editar → Fotos).
+
+Si prefieres ponerlas a mano: copia aquí la foto y escribe su ruta en
+js/config.js, dentro de IMAGENES.productos, junto al id del producto:
+
+    "martillo-truper": "img/productos/martillo.jpg",
+
+El id aparece en el panel al editar el producto y en su dirección
+(producto.html?id=martillo-truper).
+
+Recomendaciones
+· JPG, PNG o WebP. PNG sin fondo se ve bien con el encaje "Foto completa".
+· 1200 px del lado más largo, menos de 500 KB.
+· Nombres sin espacios ni acentos: flor-de-mayo.jpg

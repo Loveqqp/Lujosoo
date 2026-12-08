@@ -1,0 +1,19 @@
+CARPETA database/
+=================
+Con XAMPP u hosting los datos se guardan en MySQL (base "lujoso"), no aquí.
+Esta carpeta guarda la estructura de las tablas:
+
+· esquema-mysql.sql .... tablas para MySQL/MariaDB (versión 2: categorías,
+                         listas de precio, productos, variantes). No hace falta
+                         importarlo: la página crea la base y las tablas sola.
+                         Si prefieres, impórtalo en phpMyAdmin ("Importar").
+· esquema-sqlite.sql ... las mismas tablas para SQLite (opcional).
+· lujoso.sqlite ........ solo existe si cambias a 'tipo' => 'sqlite' en
+                         api/config.php.
+
+Si tu base tenía la versión anterior (tablas lineas, grupos, precios,
+frijoles, linea_pesos), la primera visita COPIA esos datos a las tablas
+nuevas y deja las viejas intactas como respaldo. Cuando confirmes que todo
+está bien, puedes borrarlas en phpMyAdmin.
+
+Está protegida: nadie puede descargarla desde el navegador (.htaccess).

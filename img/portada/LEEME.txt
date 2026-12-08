@@ -1,0 +1,10 @@
+CARPETA img/portada/
+====================
+Lo más fácil es subir la portada desde el panel (Apariencia → Imagen de
+portada). Si prefieres ponerla a mano, cópiala aquí y escribe su ruta en
+js/config.js:
+
+    portada: "img/portada/tienda.jpg",
+
+Se ve mejor una imagen cuadrada de al menos 1000 × 1000 px. En el panel se
+ajusta su zoom, posición y giro.

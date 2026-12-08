@@ -1,0 +1,9 @@
+# ==========================================================================
+# api/.htaccess  (Apache)
+# Bloquea el acceso desde el navegador a la configuración, las librerías y
+# las herramientas de terminal. Solo quedan públicos los archivos de la API.
+# ==========================================================================
+<FilesMatch "^config\.php$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 403 ^.*/api/(lib|herramientas)/.*$

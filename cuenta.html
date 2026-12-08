@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--
+  CUENTA · cuenta.html  (cuenta.html?tab=registro para abrir "Crear cuenta")
+  Inicio de sesión y registro. Después vuelve a la página de ?volver=…
+
+  Estructura común de todas las páginas de la tienda:
+   · <header id="cabecera"> y <footer id="pie"> los dibuja js/componentes/encabezado.js
+   · el contenido lo llena js/paginas/cuenta.js con los datos de js/core/datos.js
+   · estilos: css/base.css (común) y css/tienda.css (tienda)
+  Los scripts van en orden (cada uno usa lo del anterior) y con "defer".
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Entrar · Lujoso</title>
+<meta name="description" content="Inicia sesión o crea tu cuenta.">
+<meta name="theme-color" content="#071710">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23d9ab3f' d='M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/tienda.css?v=3">
+</head>
+<body data-pagina="cuenta">
+<div id="fondo" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header id="cabecera" class="cabecera"></header>
+
+<main id="contenido">
+<div class="contenedor">
+  <div class="cuenta">
+    <div class="cuenta-lado"><div class="arte-mini" id="arteCuenta" aria-hidden="true"></div><h1 style="font-size:var(--t-2xl)">Tu cuenta</h1><p>Entra para guardar tu nombre en los pedidos o para administrar la tienda.</p></div>
+    <div class="cuenta-main">
+      <div class="segmentos" role="tablist" aria-label="Cuenta">
+        <button type="button" role="tab" id="tabEntrar" aria-selected="true" aria-controls="formEntrar">Iniciar sesión</button>
+        <button type="button" role="tab" id="tabRegistro" aria-selected="false" aria-controls="formRegistro">Crear cuenta</button>
+      </div>
+      <form class="form-cuenta" id="formEntrar" novalidate>
+        <div class="campo"><label for="eUsuario">Usuario</label><input id="eUsuario" autocomplete="username" required></div>
+        <div class="campo"><label for="eClave">Contraseña</label><div class="clave"><input id="eClave" type="password" autocomplete="current-password" required><button type="button" data-ver="eClave">Mostrar</button></div></div>
+        <p class="error-campo" id="eError" role="alert"></p>
+        <button class="btn primario grande" type="submit">Entrar</button>
+      </form>
+      <form class="form-cuenta" id="formRegistro" novalidate hidden>
+        <div class="campo"><label for="rNombre">Nombre</label><input id="rNombre" autocomplete="name" required></div>
+        <div class="campo"><label for="rUsuario">Usuario</label><input id="rUsuario" autocomplete="username" required aria-describedby="rUsuarioAyuda"><p class="ayuda" id="rUsuarioAyuda">De 3 a 20 letras o números, sin espacios.</p></div>
+        <div class="campo"><label for="rClave">Contraseña</label><div class="clave"><input id="rClave" type="password" autocomplete="new-password" required aria-describedby="rClaveAyuda"><button type="button" data-ver="rClave">Mostrar</button></div><p class="ayuda" id="rClaveAyuda">Mínimo 6 caracteres.</p></div>
+        <div class="campo"><label for="rClave2">Confirmar contraseña</label><input id="rClave2" type="password" autocomplete="new-password" required></div>
+        <p class="error-campo" id="rError" role="alert"></p>
+        <button class="btn primario grande" type="submit">Crear cuenta</button>
+      </form>
+      <p class="ayuda" id="modoCuenta"></p>
+    </div>
+  </div>
+</div>
+</main>
+
+<footer id="pie" class="pie"></footer>
+<noscript><p style="padding:20px;text-align:center">Esta tienda necesita JavaScript activado para mostrar los productos.</p></noscript>
+<script defer src="js/config.js?v=3"></script>
+<script defer src="js/core/utilidades.js?v=3"></script>
+<script defer src="js/core/modelo.js?v=3"></script>
+<script defer src="js/core/almacen.js?v=3"></script>
+<script defer src="js/core/consultas.js?v=3"></script>
+<script defer src="js/core/datos.js?v=3"></script>
+<script defer src="js/core/sesion.js?v=3"></script>
+<script defer src="js/core/imagenes.js?v=3"></script>
+<script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/componentes/encabezado.js?v=3"></script>
+<script defer src="js/componentes/buscador.js?v=3"></script>
+<script defer src="js/componentes/tarjetas.js?v=3"></script>
+<script defer src="js/paginas/cuenta.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+/* ==========================================================================
+   LUJOSO · PANEL DE ADMINISTRACIÓN  ·  css/admin.css
+   --------------------------------------------------------------------------
+   Estilos del panel (admin/index.html). Usa las variables de css/base.css.
+
+    1. Estructura (barra superior, menú lateral, área de trabajo)
+    2. Tablas de listado
+    3. Editores (tarjetas, filas repetibles, barra de guardar)
+    4. Fotos: subir y ajustar
+    5. Resumen
+   ========================================================================== */
+
+/* ==========================================================================
+   1. ESTRUCTURA
+   ========================================================================== */
+body.admin{background:var(--monte-hondo)}
+.adm-barra{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:14px;height:60px;padding:0 20px;background:#06140d;border-bottom:1px solid var(--linea)}
+.adm-barra .marca{font-size:21px}
+.adm-barra .marca small{font-family:var(--texto);font-size:var(--t-xs);color:var(--salvia);margin-left:4px}
+.adm-modo{font-size:var(--t-xs);color:var(--salvia);border:1px solid var(--linea);border-radius:999px;padding:4px 10px;white-space:nowrap}
+.adm-modo.local{color:var(--oro-claro);border-color:rgba(217,171,63,.5)}
+.adm-barra .derecha{margin-left:auto;display:flex;gap:8px;align-items:center}
+.adm{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 60px)}
+.adm-menu{position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;border-right:1px solid var(--linea);padding:16px 12px;display:grid;align-content:start;gap:2px;background:#081a11}
+.adm-menu a{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:var(--radio-s);text-decoration:none;color:var(--salvia);font-weight:500;font-size:var(--t-s)}
+.adm-menu a .ic{width:20px;height:20px}
+.adm-menu a:hover{background:rgba(241,234,216,.06);color:var(--crema)}
+.adm-menu a[aria-current="page"]{background:rgba(217,171,63,.14);color:var(--oro-claro)}
+.adm-menu .num{margin-left:auto;font-size:var(--t-xs);color:var(--salvia)}
+.adm-trabajo{padding:28px clamp(16px,3vw,40px) 120px;min-width:0}
+.adm-cabeza{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.adm-cabeza h1{font-size:clamp(30px,3.4vw,42px)}
+.adm-cabeza p{color:var(--salvia);max-width:62ch;margin-top:6px}
+.adm-volver{display:inline-flex;align-items:center;gap:6px;color:var(--salvia);text-decoration:none;font-size:var(--t-s);margin-bottom:10px;background:none;border:0;padding:0;cursor:pointer}
+.adm-volver:hover{color:var(--crema)}
+.adm-volver .ic{width:16px;height:16px}
+@media (max-width:900px){
+  .adm{grid-template-columns:1fr}
+  .adm-menu{position:sticky;top:60px;z-index:30;height:auto;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--linea);padding:8px;gap:4px}
+  .adm-menu a{flex:none;padding:9px 12px}
+  .adm-menu .num{display:none}
+  .adm-barra .txt-largo{display:none}
+}
+
+/* ==========================================================================
+   2. TABLAS DE LISTADO
+   ========================================================================== */
+.adm-herramientas{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:16px}
+.adm-herramientas .campo{min-width:170px}
+.adm-herramientas .campo.ancho{flex:1;min-width:220px}
+.tabla-adm{width:100%;border-collapse:separate;border-spacing:0;background:var(--hoja);border:1px solid var(--linea);border-radius:var(--radio);overflow:hidden;font-size:var(--t-s)}
+.tabla-adm th,.tabla-adm td{padding:10px 12px;text-align:left;vertical-align:middle;border-bottom:1px solid var(--linea)}
+.tabla-adm thead th{font-size:var(--t-xs);font-weight:600;color:var(--salvia);background:#0c281a}
+.tabla-adm tbody tr:last-child > *{border-bottom:0}
+.tabla-adm tbody tr:hover{background:rgba(241,234,216,.03)}
+.tabla-adm .nombre b{display:block;font-weight:600}
+.tabla-adm .nombre small{color:var(--salvia);font-size:var(--t-xs)}
+.tabla-adm .der{text-align:right}
+.tabla-adm .acc{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.tabla-adm .thumb{width:60px;height:40px}
+.tabla-adm .oculta{opacity:.55}
+.tabla-desliza-adm{overflow-x:auto;border-radius:var(--radio)}
+.estrella{background:none;border:0;color:var(--salvia);cursor:pointer;padding:6px;border-radius:8px;display:grid;place-items:center}
+.estrella[aria-pressed="true"]{color:var(--oro)}
+.estrella[aria-pressed="true"] .ic{fill:currentColor}
+.estrella:hover{background:rgba(241,234,216,.07)}
+.paginacion{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:16px;font-size:var(--t-s);color:var(--salvia)}
+@media (max-width:760px){
+  .tabla-adm.apilar thead{display:none}
+  .tabla-adm.apilar tr{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;padding:12px;border-bottom:1px solid var(--linea)}
+  .tabla-adm.apilar td{border:0;padding:2px 0}
+  .tabla-adm.apilar td.c-foto{grid-row:span 3}
+  .tabla-adm.apilar td.acc-td{grid-column:1 / -1}
+  .tabla-adm.apilar .acc{justify-content:flex-start}
+}
+
+/* ==========================================================================
+   3. EDITORES
+   ========================================================================== */
+.editor{display:grid;gap:18px;max-width:980px}
+.bloque{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--radio-l);padding:22px;display:grid;gap:16px}
+.bloque > h2{font-size:var(--t-xl)}
+.bloque > .ayuda-bloque{color:var(--salvia);font-size:var(--t-s);margin-top:-8px}
+.bloque h3{font-family:var(--texto);font-weight:600;font-size:var(--t-m)}
+/* Contenedores que se vuelven a dibujar dentro de un bloque (precio, características…) */
+.pila{display:grid;gap:14px}
+.opciones-radio{display:flex;flex-wrap:wrap;gap:10px}
+.opcion-tarjeta{display:grid;gap:4px;flex:1;min-width:220px;padding:14px;border:1px solid var(--linea);border-radius:var(--radio);cursor:pointer;background:var(--monte-hondo)}
+.opcion-tarjeta:has(input:checked){border-color:var(--oro);background:rgba(217,171,63,.08)}
+.opcion-tarjeta b{display:flex;gap:10px;align-items:center}
+.opcion-tarjeta span{color:var(--salvia);font-size:var(--t-s)}
+.opcion-tarjeta.deshabilitada{opacity:.5;cursor:not-allowed}
+/* Filas repetibles (atributos, variantes, extras, preguntas…) */
+.filas{display:grid;gap:8px}
+.fila{display:grid;gap:8px;align-items:end;padding:12px;border:1px solid var(--linea);border-radius:var(--radio);background:var(--monte-hondo)}
+.fila .campo > label{font-size:var(--t-xs);color:var(--salvia)}
+.fila .mover{display:flex;gap:4px}
+.fila-acciones{display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.agregar{justify-self:start;border-style:dashed!important;color:var(--oro-claro)!important;border-color:rgba(217,171,63,.55)!important}
+.agregar:hover{background:rgba(217,171,63,.08)!important}
+.fila.atributo{grid-template-columns:minmax(140px,1.4fr) minmax(120px,1fr) minmax(140px,1.4fr) auto auto auto}
+.fila.variante-adm{grid-template-columns:minmax(160px,2fr) minmax(110px,1fr) minmax(110px,1fr) auto}
+.fila.extra{grid-template-columns:minmax(140px,1fr) minmax(160px,2fr) auto}
+.fila.presentacion{grid-template-columns:minmax(100px,1fr) minmax(140px,1.4fr) auto}
+.fila.ventaja{grid-template-columns:minmax(120px,.8fr) minmax(160px,1.2fr) minmax(200px,2fr) auto}
+.fila.pregunta,.fila.paso{grid-template-columns:minmax(0,1fr) auto}
+.fila.promo{grid-template-columns:1fr}
+.fila .chk{display:flex;gap:6px;align-items:center;font-size:var(--t-xs);color:var(--salvia);min-height:44px;white-space:nowrap}
+@media (max-width:760px){
+  .fila.atributo,.fila.variante-adm,.fila.extra,.fila.presentacion,.fila.ventaja{grid-template-columns:1fr 1fr}
+  .fila .fila-acciones{grid-column:1 / -1}
+}
+/* Grupos de precio (columnas) */
+.grupos-precio{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.grupo-precio{border:1px solid var(--linea);border-radius:var(--radio);background:var(--monte-hondo);padding:14px;display:grid;gap:12px;align-content:start}
+.grupo-precio .gp-cabeza{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grupo-precio .gp-cabeza b{font-family:var(--display);font-weight:400;font-size:var(--t-l);color:var(--oro-claro)}
+.precios-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.precios-grid label{display:grid;gap:4px;font-size:var(--t-xs);color:var(--salvia)}
+.con-signo{position:relative}
+.con-signo::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--oro);pointer-events:none}
+.con-signo input{padding-left:26px!important}
+.lista-mini{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lista-mini li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:var(--t-s)}
+.lista-mini select{min-height:34px!important;padding:4px 30px 4px 8px!important;font-size:var(--t-xs)!important}
+/* Íconos para elegir */
+.elegir-icono{display:flex;flex-wrap:wrap;gap:8px}
+.elegir-icono label{display:grid;place-items:center;width:52px;height:52px;border:1px solid var(--linea);border-radius:var(--radio-s);cursor:pointer;background:var(--monte-hondo);color:var(--salvia)}
+.elegir-icono input{position:absolute;opacity:0;pointer-events:none}
+.elegir-icono label:has(input:checked){border-color:var(--oro);color:var(--oro-claro);background:rgba(217,171,63,.1)}
+.elegir-icono label:has(input:focus-visible){outline:2px solid var(--oro);outline-offset:2px}
+.elegir-icono .ic{width:26px;height:26px}
+/* Barra de guardar (siempre visible abajo mientras editas) */
+.barra-guardar{position:sticky;bottom:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px -4px 0;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));background:#06140d;border:1px solid var(--linea-fuerte);border-radius:var(--radio-l);box-shadow:0 -14px 30px -18px rgba(0,0,0,.8)}
+@media (max-width:560px){
+  .barra-guardar{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));margin-inline:-8px}
+  .barra-guardar .btn{min-height:42px;padding:8px 14px}
+  .barra-guardar:not(.sucio) .estado{display:none}
+  .barra-guardar .txt-accion{display:none}
+  .barra-guardar [data-accion=guardar]{flex:1}
+}
+.barra-guardar .estado{margin-right:auto;display:flex;align-items:center;gap:8px;font-size:var(--t-s);color:var(--salvia)}
+.barra-guardar .estado i{width:9px;height:9px;border-radius:50%;background:var(--verde)}
+.barra-guardar.sucio .estado{color:var(--crema)}
+.barra-guardar.sucio .estado i{background:var(--oro);animation:pulso 1.6s infinite}
+.mensaje-form{font-size:var(--t-s);color:var(--rojo);width:100%}
+
+/* ==========================================================================
+   4. FOTOS: SUBIR Y AJUSTAR
+   ========================================================================== */
+.subir{display:grid;grid-template-columns:160px 1fr;gap:16px;align-items:center;border:1.5px dashed rgba(217,171,63,.5);border-radius:var(--radio);padding:12px;cursor:pointer;transition:background-color .2s,border-color .2s}
+.subir:hover,.subir.encima{background:rgba(217,171,63,.07);border-color:var(--oro)}
+.subir.ocupado{opacity:.6;pointer-events:none}
+.subir .vista{height:110px;border-radius:var(--radio-s);overflow:hidden}
+.subir .vista.redonda{border-radius:50%;width:110px;justify-self:center}
+.subir b{display:block;color:var(--oro-claro);font-weight:600}
+.subir-acciones{display:flex;gap:8px;flex-wrap:wrap}
+.galeria-adm{display:flex;flex-wrap:wrap;gap:10px}
+.galeria-adm .item{position:relative;width:120px;display:grid;gap:6px}
+.galeria-adm .item .marco-foto{height:90px;border-radius:var(--radio-s)}
+.galeria-adm .item .acc{display:flex;gap:4px;justify-content:center}
+.ajuste summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer;list-style:none;font-weight:500}
+.ajuste summary::-webkit-details-marker{display:none}
+.ajuste summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--oro);border-bottom:2px solid var(--oro);transform:rotate(-45deg);transition:transform .2s}
+.ajuste[open] summary::before{transform:rotate(45deg)}
+.ajuste .insignia{font-size:var(--t-xs);font-weight:600;color:var(--tinta-oro);background:var(--oro);border-radius:999px;padding:1px 8px}
+.ajuste > div{display:grid;gap:12px;margin-top:14px}
+.aj-pestanas{display:flex;gap:6px;flex-wrap:wrap}
+.aj-pestanas button{min-height:36px;background:rgba(241,234,216,.05);border:1px solid var(--linea);color:var(--crema);border-radius:999px;padding:6px 14px;font:500 var(--t-xs) var(--texto);cursor:pointer}
+.aj-pestanas button[aria-selected="true"]{background:var(--oro);color:var(--tinta-oro);border-color:var(--oro)}
+.aj-pestanas button.tiene::after{content:" •"}
+.aj-escenario{display:grid;justify-items:center;gap:12px;padding:14px;border-radius:var(--radio);background:repeating-conic-gradient(rgba(241,234,216,.04) 0 25%,transparent 0 50%) 0 0/18px 18px}
+.pv{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#22553a,var(--monte-hondo) 75%);cursor:grab;touch-action:none;user-select:none;box-shadow:0 0 0 1px var(--linea-fuerte)}
+.pv.arrastrando{cursor:grabbing}
+.pv .pimg{transition:none!important;opacity:1!important}
+.pv-tarjeta{width:100%;max-width:360px;aspect-ratio:16/10;border-radius:var(--radio)}
+.pv-detalle{width:100%;max-width:300px;aspect-ratio:1/1;border-radius:var(--radio-l)}
+.pv-miniatura{width:100%;max-width:240px;aspect-ratio:3/2;border-radius:var(--radio-s)}
+.pv-portada{width:100%;max-width:280px;aspect-ratio:1/1;border-radius:50%}
+.pv::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(rgba(241,234,216,.18),rgba(241,234,216,.18)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(241,234,216,.18),rgba(241,234,216,.18)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(241,234,216,.18),rgba(241,234,216,.18)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(241,234,216,.18),rgba(241,234,216,.18)) 0 66.66%/100% 1px no-repeat;opacity:0;transition:opacity .2s}
+.pv:hover::after,.pv.arrastrando::after{opacity:1}
+.aj-controles{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.rango{display:grid;gap:4px}
+.rango .arriba{display:flex;justify-content:space-between;font-size:var(--t-xs);color:var(--salvia)}
+.rango output{color:var(--oro-claro);font-variant-numeric:tabular-nums}
+.rango input{accent-color:var(--oro);height:24px}
+@media (max-width:520px){.aj-controles{grid-template-columns:1fr}.subir{grid-template-columns:1fr}}
+.dibujo-vista{height:160px;border-radius:var(--radio);background:radial-gradient(circle at 50% 42%,#256043,var(--monte-hondo) 78%);display:grid;place-items:center;padding:8px}
+.dibujo-vista svg{height:100%;width:auto;max-width:100%}
+.colores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* ==========================================================================
+   5. RESUMEN
+   ========================================================================== */
+.tarjetas-resumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:20px}
+.tarjeta-resumen{display:grid;gap:4px;padding:18px;border:1px solid var(--linea);border-radius:var(--radio);background:var(--hoja);text-decoration:none;color:var(--crema)}
+a.tarjeta-resumen:hover{border-color:var(--oro)}
+.tarjeta-resumen b{font-family:var(--display);font-weight:400;font-size:var(--t-2xl);color:var(--oro-claro);line-height:1.1}
+.tarjeta-resumen span{color:var(--salvia);font-size:var(--t-s)}
+.accesos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.accesos .btn{justify-content:flex-start}
+.pendientes{display:grid;gap:8px}
+.pendientes li{font-size:var(--t-s)}

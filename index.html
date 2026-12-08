@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--
+  PORTADA DE LA TIENDA · index.html
+  Presenta la tienda: portada, categorías, promociones, destacados, ventajas,
+  nosotros, preguntas y contacto. NO muestra el catálogo completo: para eso
+  está catalogo.html. Todos los textos se cambian en Panel → Contenido.
+
+  Estructura común de todas las páginas de la tienda:
+   · <header id="cabecera"> y <footer id="pie"> los dibuja js/componentes/encabezado.js
+   · el contenido lo llena js/paginas/inicio.js con los datos de js/core/datos.js
+   · estilos: css/base.css (común) y css/tienda.css (tienda)
+  Los scripts van en orden (cada uno usa lo del anterior) y con "defer".
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lujoso</title>
+<meta name="description" content="Tienda Lujoso: catálogo, precios y pedidos por WhatsApp.">
+<meta name="theme-color" content="#071710">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23d9ab3f' d='M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/tienda.css?v=3">
+</head>
+<body data-pagina="inicio">
+<div id="fondo" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header id="cabecera" class="cabecera"></header>
+
+<main id="contenido">
+<!-- 1. PORTADA: textos en Panel → Contenido; imagen en Panel → Apariencia -->
+<section class="portada" aria-labelledby="titulo">
+  <div class="contenedor">
+    <div>
+      <p class="saludo" id="saludo">&nbsp;</p>
+      <h1 id="titulo"><span class="esqueleto" style="display:block;height:1.1em;width:90%"></span><span class="esqueleto" style="display:block;height:1.1em;width:60%;margin-top:.15em"></span></h1>
+      <p class="intro" id="intro"></p>
+      <div class="acciones">
+        <a class="btn primario grande" href="catalogo.html" id="btnPrincipal">Ver catálogo</a>
+        <a class="btn secundario grande" href="precios.html" id="btnSecundario">Ver precios</a>
+      </div>
+      <dl class="cifras num" id="cifras"></dl>
+    </div>
+    <div class="arte" aria-hidden="true"><span class="anillo"></span><span class="anillo a2"></span><div class="arte-dentro" id="arte"></div></div>
+  </div>
+</section>
+
+<!-- 2. CINTA: productos que se desplazan (cada uno lleva a su página) -->
+<nav class="cinta" id="cinta" aria-label="Productos de la tienda" hidden><div class="cinta-pista" id="cintaPista"></div></nav>
+
+<!-- 3. CATEGORÍAS (se crean en Panel → Categorías) -->
+<section class="seccion" id="categorias" aria-labelledby="tCategorias">
+  <div class="contenedor">
+    <div class="titulo-seccion"><div><h2 id="tCategorias">Explora por categoría</h2></div><a class="btn suave" href="catalogo.html">Ver todo el catálogo</a></div>
+    <div class="rejilla cats" id="gridCategorias"></div>
+  </div>
+</section>
+
+<!-- 4. PROMOCIONES (Panel → Contenido → Promociones). Se oculta si no hay. -->
+<section class="seccion" id="promociones" aria-labelledby="tPromos" hidden>
+  <div class="contenedor">
+    <div class="titulo-seccion"><div><h2 id="tPromos">Promociones</h2></div></div>
+    <div class="promos" id="listaPromos"></div>
+  </div>
+</section>
+
+<!-- 5. DESTACADOS (productos marcados con la estrella en Panel → Productos) -->
+<section class="seccion" id="destacados" aria-labelledby="tDestacados">
+  <div class="contenedor">
+    <div class="titulo-seccion"><div><h2 id="tDestacados">Productos destacados</h2></div></div>
+    <div class="rejilla" id="gridDestacados"></div>
+  </div>
+</section>
+
+<!-- 6. VENTAJAS · 7. NOSOTROS · 8. PREGUNTAS · 9. CONTACTO (Panel → Contenido) -->
+<section class="seccion" id="ventajas" aria-labelledby="tVentajas" hidden>
+  <div class="contenedor">
+    <div class="titulo-seccion"><div><h2 id="tVentajas">Por qué comprar aquí</h2></div></div>
+    <div class="ventajas" id="listaVentajas"></div>
+  </div>
+</section>
+
+<section class="seccion" id="nosotros" aria-labelledby="nosTitulo" hidden>
+  <div class="contenedor nosotros">
+    <div><h2 id="nosTitulo"></h2><div class="cuerpo" id="nosCuerpo"></div></div>
+    <ol class="pasos" id="nosPasos"></ol>
+  </div>
+</section>
+
+<section class="seccion" id="preguntas" aria-labelledby="tPreguntas" hidden>
+  <div class="contenedor">
+    <div class="titulo-seccion"><div><h2 id="tPreguntas">Preguntas frecuentes</h2></div></div>
+    <div class="preguntas" id="listaPreguntas"></div>
+  </div>
+</section>
+
+<section class="seccion" id="contacto" aria-labelledby="tContacto">
+  <div class="contenedor"><div class="contacto" id="cajaContacto"></div></div>
+</section>
+</main>
+
+<footer id="pie" class="pie"></footer>
+<noscript><p style="padding:20px;text-align:center">Esta tienda necesita JavaScript activado para mostrar los productos.</p></noscript>
+<script defer src="js/config.js?v=3"></script>
+<script defer src="js/core/utilidades.js?v=3"></script>
+<script defer src="js/core/modelo.js?v=3"></script>
+<script defer src="js/core/almacen.js?v=3"></script>
+<script defer src="js/core/consultas.js?v=3"></script>
+<script defer src="js/core/datos.js?v=3"></script>
+<script defer src="js/core/sesion.js?v=3"></script>
+<script defer src="js/core/imagenes.js?v=3"></script>
+<script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/componentes/encabezado.js?v=3"></script>
+<script defer src="js/componentes/buscador.js?v=3"></script>
+<script defer src="js/componentes/tarjetas.js?v=3"></script>
+<script defer src="js/paginas/inicio.js?v=3"></script>
+</body>
+</html>

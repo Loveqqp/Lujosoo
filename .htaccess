@@ -1,0 +1,38 @@
+# ==========================================================================
+# .htaccess principal (Apache: cPanel, Hostinger, XAMPP…)
+# --------------------------------------------------------------------------
+# · Bloquea la carpeta database/ (ahí vive la base de datos SQLite) y los respaldos .zip.
+# · Evita que se listen las carpetas.
+# · Guarda en caché las imágenes, estilos y scripts para que cargue rápido.
+# Si tu hosting usa Nginx, mira la sección "Nginx" en README.md.
+# ==========================================================================
+Options -Indexes
+DirectoryIndex index.html
+
+RedirectMatch 403 ^.*/(database|pruebas)/.*$
+RedirectMatch 403 ^.*/(router\.php|iniciar-servidor\.(sh|bat))$
+# Respaldos (.zip) y documentación interna no se descargan desde el navegador
+RedirectMatch 403 ^.*\.(zip|md)$
+
+# Caché:
+# · CSS y JS: el navegador pregunta si cambiaron (respuesta rápida "304" si no).
+#   Así ves tus cambios al instante sin perder velocidad.
+# · Imágenes de img/: 1 día. Las de uploads/ nunca cambian de nombre: 1 año
+#   (ver uploads/.htaccess).
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 day"
+  ExpiresByType image/png  "access plus 1 day"
+  ExpiresByType image/jpeg "access plus 1 day"
+  ExpiresByType image/gif  "access plus 1 day"
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
+# Compresión (la página pesa menos al viajar)
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>

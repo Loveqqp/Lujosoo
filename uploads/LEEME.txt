@@ -1,0 +1,12 @@
+CARPETA uploads/
+================
+Aquí se guardan las fotos que sube el administrador desde el panel
+(productos, categorías, promociones, portada y fondo). No pongas fotos aquí
+a mano: para eso usa img/ y js/config.js.
+
+· Los nombres son automáticos, por ejemplo: pinto-a1b2c3d4.webp
+· Si el administrador quita o cambia una foto y guarda, la foto vieja se
+  borra sola. Fotos subidas que nunca se guardaron se borran después de 24 horas.
+· Copia esta carpeta junto con todo el proyecto cuando lo lleves a otra
+  computadora o a tu hosting: ahí viven tus fotos.
+· Debe tener permiso de escritura en el servidor (755 o 775).

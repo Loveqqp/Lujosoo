@@ -1,0 +1,11 @@
+CARPETA img/frijoles/   (carpeta de la versión anterior; sigue funcionando)
+====================================================================
+Las fotos que pongas aquí se usan si escribes su ruta en js/config.js,
+dentro de IMAGENES.frijoles (o IMAGENES.productos), junto al id del frijol:
+
+    negro: "img/frijoles/negro.jpg",
+
+Para productos nuevos usa img/productos/ o, mejor, súbelas desde el panel.
+Ids de los frijoles: negro, pinto, bayo, peruano, canario, flormayo,
+florjunio, alubia, mayocoba, azufrado, morado, ojocabra, ayocote, vaquita,
+cacahuate

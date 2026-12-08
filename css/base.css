@@ -1,0 +1,314 @@
+/* ==========================================================================
+   LUJOSO · ESTILOS BASE  ·  css/base.css
+   --------------------------------------------------------------------------
+   Lo que comparten TODAS las páginas (tienda y panel):
+
+    1. Colores, tipografías y medidas (variables)   7. Fotos y ajustes
+    2. Base y tipografía                            8. Avisos, estados y carga
+    3. Fondo animado                                9. Ventanas (diálogos)
+    4. Botones                                     10. Accesibilidad y movimiento
+    5. Formularios
+    6. Encabezado, menú móvil y pie
+
+   Para cambiar los colores de la marca edita solo la sección 1.
+   Los estilos de cada página de la tienda están en css/tienda.css y los del
+   panel en css/admin.css.
+   ========================================================================== */
+
+/* ==========================================================================
+   1. COLORES, TIPOGRAFÍAS Y MEDIDAS
+   ========================================================================== */
+:root{
+  color-scheme: dark;
+  /* Marca */
+  --monte:#0d2f1c;          /* fondo general */
+  --monte-hondo:#071710;    /* lo más oscuro: encabezado, pie, campos */
+  --hoja:#10301f;           /* superficies (tarjetas, cajas) */
+  --hoja-alta:#153b27;      /* superficies al pasar el mouse / elevadas */
+  --linea:rgba(241,234,216,.12);
+  --linea-fuerte:rgba(241,234,216,.24);
+  --crema:#f1ead8;          /* texto */
+  --salvia:#b1c0ad;         /* texto secundario */
+  --oro:#d9ab3f;            /* acciones y precios */
+  --oro-claro:#e8c872;
+  --oro-palido:#fff1c2;
+  --tinta-oro:#1b1405;      /* texto sobre dorado */
+  --rojo:#e58a6f;           /* errores y borrar */
+  --verde:#8fd19e;          /* listo / disponible */
+  /* Tipografías */
+  --display:"Young Serif", Georgia, "Times New Roman", serif;
+  --texto:"Outfit", "Segoe UI", system-ui, sans-serif;
+  /* Escala tipográfica (1.25) */
+  --t-xs:13px; --t-s:15px; --t-m:17px; --t-l:21px; --t-xl:27px; --t-2xl:36px; --t-3xl:clamp(40px,5.4vw,60px); --t-hero:clamp(44px,6.4vw,82px);
+  /* Medidas */
+  --ancho:1200px;
+  --radio-s:10px; --radio:14px; --radio-l:20px;
+  --sombra:0 24px 50px -24px rgba(0,0,0,.75);
+  --suave:cubic-bezier(.2,.8,.2,1);
+  --tw:265px; --th:165px;   /* tamaño del mosaico de fondo (lo ajusta Visual al cargar la imagen) */
+  --alto-cabecera:68px;
+}
+
+/* ==========================================================================
+   2. BASE Y TIPOGRAFÍA
+   ========================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--monte-hondo);-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--alto-cabecera) + 16px)}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;color:var(--crema);background:var(--monte);font:400 var(--t-m)/1.6 var(--texto);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+main{flex:1;position:relative;z-index:1}
+h1,h2,h3,h4{font-family:var(--display);font-weight:400;line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:var(--t-3xl)}
+h2{font-size:var(--t-2xl)}
+h3{font-size:var(--t-l)}
+p{margin:0}
+a{color:inherit}
+img,svg{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.contenedor{width:100%;max-width:var(--ancho);margin:0 auto;padding-inline:20px}
+.apagado{color:var(--salvia)}
+.pequeno{font-size:var(--t-s)}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.saltar{position:absolute;left:12px;top:-60px;z-index:100;background:var(--oro);color:var(--tinta-oro);padding:10px 16px;border-radius:var(--radio-s);font-weight:600;text-decoration:none}
+.saltar:focus{top:12px}
+:focus-visible{outline:2px solid var(--oro);outline-offset:3px;border-radius:6px}
+::selection{background:rgba(217,171,63,.35)}
+
+/* Encabezado de sección: título + texto opcional + acción a la derecha */
+.titulo-seccion{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;margin-bottom:28px}
+.titulo-seccion > div{display:grid;gap:8px;max-width:640px}
+.titulo-seccion p{color:var(--salvia)}
+.seccion{padding-block:72px}
+.seccion + .seccion{padding-top:24px}
+
+/* Migas de pan: Inicio / Catálogo / Frijoles */
+.migas{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:var(--t-s);color:var(--salvia);margin:28px 0 18px;padding:0;list-style:none}
+.migas a{text-decoration:none;color:var(--salvia)}
+.migas a:hover{color:var(--crema);text-decoration:underline;text-underline-offset:3px}
+.migas li+li::before{content:"/";margin-right:6px;opacity:.5}
+.migas [aria-current]{color:var(--crema)}
+
+/* ==========================================================================
+   3. FONDO ANIMADO
+   #fondo muestra la imagen de fondo (Panel → Apariencia, o js/config.js).
+   Todo se mueve con "transform" (no vuelve a pintar la pantalla) y se pausa
+   cuando hay una ventana abierta o el administrador lo apaga.
+   ========================================================================== */
+#fondo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background-color:var(--monte);contain:strict}
+#fondo::before{content:"";position:absolute;top:0;left:0;width:calc(100% + var(--tw,0px));height:calc(100% + var(--th,0px));background-image:var(--fondo-img,none);background-repeat:repeat;background-size:var(--tw) var(--th);filter:contrast(1.35) brightness(1.15);opacity:.9;animation:mosaico 38s linear infinite;will-change:transform}
+#fondo.cubrir::before{top:-5%;left:-5%;width:110%;height:110%;background-repeat:no-repeat;background-size:cover;background-position:center;animation:acercar 28s ease-in-out infinite alternate}
+/* Velo para que el texto siempre se lea sobre el fondo */
+#fondo::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 110% 80% at 50% 30%,rgba(13,47,28,.18) 20%,rgba(5,18,11,.62) 100%)}
+.luces{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;contain:strict}
+.luces i{position:absolute;left:50%;top:50%;width:110vmax;height:110vmax;margin:-55vmax 0 0 -55vmax;border-radius:50%;background:radial-gradient(circle closest-side,rgba(217,171,63,.10),rgba(217,171,63,0));animation:luzA 70s ease-in-out infinite alternate;will-change:transform}
+.luces i:nth-child(2){width:100vmax;height:100vmax;margin:-50vmax 0 0 -50vmax;background:radial-gradient(circle closest-side,rgba(70,170,110,.10),rgba(70,170,110,0));animation-name:luzB;animation-duration:55s}
+html.pausa #fondo::before,html.pausa .luces i,html.fondo-quieto #fondo::before,html.fondo-quieto .luces i{animation-play-state:paused}
+
+/* ==========================================================================
+   4. BOTONES
+   .btn            → base (alto mínimo 44 px, fácil de tocar)
+   .btn.primario   → acción principal (dorado). Una por bloque.
+   .btn.secundario → contorno dorado
+   .btn.suave      → contorno claro, para acciones menores
+   .btn.peligro    → borrar
+   .btn.icono      → solo ícono (lleva aria-label)
+   ========================================================================== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:999px;padding:10px 20px;font:600 var(--t-s)/1.2 var(--texto);text-decoration:none;cursor:pointer;border:1px solid var(--linea-fuerte);background:transparent;color:var(--crema);transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--suave),box-shadow .2s;white-space:nowrap}
+.btn .ic{width:18px;height:18px;flex:none}
+.btn:hover{border-color:var(--crema)}
+.btn:active{transform:scale(.98)}
+.btn.primario{background:var(--oro);border-color:var(--oro);color:var(--tinta-oro)}
+.btn.primario:hover{background:var(--oro-claro);border-color:var(--oro-claro);box-shadow:0 10px 26px -12px rgba(217,171,63,.7)}
+.btn.secundario{border-color:var(--oro);color:var(--oro-claro)}
+.btn.secundario:hover{background:rgba(217,171,63,.12)}
+.btn.suave{border-color:var(--linea);background:rgba(241,234,216,.04)}
+.btn.suave:hover{border-color:var(--linea-fuerte);background:rgba(241,234,216,.08)}
+.btn.peligro{border-color:rgba(229,138,111,.45);color:var(--rojo)}
+.btn.peligro:hover{background:rgba(229,138,111,.12);border-color:var(--rojo)}
+.btn.armado{background:var(--rojo)!important;border-color:var(--rojo)!important;color:#1f0b05!important}
+.btn.chico{min-height:36px;padding:6px 14px;font-size:var(--t-xs)}
+.btn.grande{min-height:52px;padding:14px 26px;font-size:var(--t-m)}
+.btn.icono{width:44px;padding:0;flex:none}
+.btn.icono.chico{width:36px}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.cargando{position:relative;color:transparent!important;pointer-events:none}
+.btn.cargando::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2px solid currentColor;border-color:var(--tinta-oro) transparent var(--tinta-oro) transparent;animation:girar .8s linear infinite}
+.btn.suave.cargando::after,.btn.secundario.cargando::after{border-color:var(--crema) transparent var(--crema) transparent}
+.enlace{background:none;border:0;padding:0;color:var(--oro-claro);font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.enlace:hover{color:var(--oro-palido)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ==========================================================================
+   5. FORMULARIOS
+   <div class="campo"><label>…</label><input>…<p class="ayuda">…</p></div>
+   ========================================================================== */
+.campo{display:grid;gap:6px;align-content:start}
+.campo > label,.campo > .etiqueta{font-size:var(--t-s);font-weight:500;color:var(--crema)}
+.campo .ayuda,.ayuda{font-size:var(--t-xs);color:var(--salvia)}
+/* :where() deja estas reglas con especificidad baja: cualquier componente las puede ajustar sin !important */
+input:where(:not([type=checkbox],[type=radio],[type=range],[type=color])),select,textarea{width:100%;min-height:44px;background:var(--monte-hondo);border:1px solid var(--linea);border-radius:var(--radio-s);padding:10px 14px;color:var(--crema);font:400 var(--t-m) var(--texto);outline:none;transition:border-color .2s,box-shadow .2s}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+input::placeholder,textarea::placeholder{color:rgba(177,192,173,.7)}
+input:focus,select:focus,textarea:focus{border-color:var(--oro);box-shadow:0 0 0 3px rgba(217,171,63,.18)}
+input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--rojo)}
+select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--salvia) 50%),linear-gradient(135deg,var(--salvia) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 15px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:36px}
+input[type=checkbox],input[type=radio]{accent-color:var(--oro);width:18px;height:18px}
+input[type=color]{width:100%;height:44px;padding:4px;border-radius:var(--radio-s);border:1px solid var(--linea);background:var(--monte-hondo);cursor:pointer}
+.casilla{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:var(--t-s);min-height:32px}
+.fila-campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.error-campo{color:var(--rojo);font-size:var(--t-s);min-height:1.2em}
+.clave{display:flex;gap:0;position:relative}
+.clave input{padding-right:84px}
+.clave button{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;border:0;color:var(--oro-claro);font:600 var(--t-xs) var(--texto);padding:8px 10px;cursor:pointer;border-radius:8px}
+
+/* ==========================================================================
+   6. ENCABEZADO, MENÚ MÓVIL Y PIE
+   Los dibuja js/componentes/encabezado.js en <header id="cabecera"> y
+   <footer id="pie">. Aquí solo su aspecto.
+   ========================================================================== */
+.cabecera{position:sticky;top:0;z-index:40;background:rgba(7,23,16,.94);border-bottom:1px solid var(--linea);min-height:var(--alto-cabecera)}
+.barra{display:flex;align-items:center;gap:14px;height:var(--alto-cabecera)}
+.marca{display:flex;align-items:center;gap:10px;font-family:var(--display);font-size:24px;text-decoration:none;flex:none;color:var(--crema)}
+.marca svg{width:34px;height:22px;transition:transform .5s var(--suave)}
+.marca:hover svg{transform:rotate(-14deg)}
+.nav{display:flex;gap:2px}
+.nav a{text-decoration:none;font-size:var(--t-s);font-weight:500;color:var(--salvia);padding:8px 12px;border-radius:999px;white-space:nowrap;transition:color .2s,background-color .2s}
+.nav a:hover{color:var(--crema);background:rgba(241,234,216,.06)}
+.nav a[aria-current="page"]{color:var(--oro-claro)}
+.cabecera .buscador{flex:1;max-width:480px;margin-left:auto}
+.cab-acciones{display:flex;align-items:center;gap:6px;flex:none}
+.cab-btn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--linea);background:rgba(241,234,216,.04);color:var(--crema);text-decoration:none;font:500 var(--t-s) var(--texto);cursor:pointer;white-space:nowrap;transition:border-color .2s,background-color .2s}
+.cab-btn:hover,.cab-btn[aria-expanded="true"]{border-color:var(--oro)}
+.cab-btn .ic{width:20px;height:20px}
+.cab-btn .cuenta-num{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--oro);color:var(--tinta-oro);font:700 12px/20px var(--texto);text-align:center}
+.cab-btn .cuenta-num.pulso{animation:pulso .5s var(--suave)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--oro);color:var(--tinta-oro);font:700 13px var(--texto);flex:none}
+.avatar.admin{background:var(--rojo);color:#1f0b05}
+.menu-usuario{position:relative}
+.desplegable{position:absolute;right:0;top:calc(100% + 8px);min-width:230px;background:var(--monte-hondo);border:1px solid var(--linea-fuerte);border-radius:var(--radio);padding:8px;box-shadow:var(--sombra);z-index:50;animation:caer .2s var(--suave)}
+.desplegable .quien{padding:8px 10px 10px;border-bottom:1px solid var(--linea);margin-bottom:6px;display:grid}
+.desplegable .quien span{font-size:var(--t-xs);color:var(--salvia)}
+.desplegable a,.desplegable button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:var(--crema);padding:10px;border-radius:8px;font:500 var(--t-s) var(--texto);cursor:pointer;text-decoration:none}
+.desplegable a:hover,.desplegable button:hover{background:rgba(241,234,216,.07)}
+.desplegable .ic{width:18px;height:18px;color:var(--salvia)}
+.btn-menu{display:none}
+/* Menú móvil (panel lateral) */
+.menu-movil{position:fixed;inset:0;z-index:70;display:flex}
+.menu-movil .velo{position:absolute;inset:0;background:rgba(3,10,6,.7);animation:aparecer .2s}
+.menu-movil nav{position:relative;width:min(320px,86vw);height:100%;background:var(--monte-hondo);border-right:1px solid var(--linea-fuerte);padding:18px 16px calc(24px + env(safe-area-inset-bottom,0px));overflow-y:auto;display:grid;align-content:start;gap:4px;animation:entrarIzq .25s var(--suave)}
+.menu-movil nav a{display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--radio-s);text-decoration:none;font-size:var(--t-m)}
+.menu-movil nav a:hover,.menu-movil nav a[aria-current="page"]{background:rgba(241,234,216,.07)}
+.menu-movil nav .ic{width:20px;height:20px;color:var(--salvia)}
+.menu-movil .grupo-menu{margin-top:14px;padding:0 12px 4px;font-size:var(--t-xs);color:var(--salvia)}
+.menu-movil .cerrar-menu{justify-self:end;margin-bottom:6px}
+@media (max-width:1060px){
+  .nav{display:none}
+  .btn-menu{display:inline-flex}
+}
+@media (max-width:720px){
+  :root{--alto-cabecera:60px}
+  .barra{flex-wrap:wrap;height:auto;padding-block:8px;row-gap:8px}
+  .marca{margin-right:auto;font-size:22px}
+  .cabecera .buscador{order:5;flex-basis:100%;max-width:none;margin:0}
+  .cab-btn .txt{display:none}
+  .cab-btn{padding:8px 11px}
+}
+/* Pie de página */
+.pie{position:relative;z-index:1;background:var(--monte-hondo);border-top:1px solid var(--linea);margin-top:72px;padding:48px 0 calc(28px + env(safe-area-inset-bottom,0px));font-size:var(--t-s)}
+.pie-cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:32px}
+.pie h2{font-family:var(--texto);font-size:var(--t-s);font-weight:600;margin-bottom:12px}
+.pie ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pie a{color:var(--salvia);text-decoration:none}
+.pie a:hover{color:var(--crema);text-decoration:underline;text-underline-offset:3px}
+.pie .marca{margin-bottom:10px}
+.pie .contacto-pie li{display:flex;gap:8px;align-items:flex-start;color:var(--salvia)}
+.pie .contacto-pie .ic{width:18px;height:18px;flex:none;margin-top:3px}
+.pie-final{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:36px;padding-top:20px;border-top:1px solid var(--linea);color:var(--salvia);font-size:var(--t-xs)}
+@media (max-width:860px){.pie-cols{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.pie-cols{grid-template-columns:1fr}}
+
+/* ==========================================================================
+   7. FOTOS Y AJUSTES
+   Toda foto va dentro de .adj (el marco que aplica el ajuste del
+   administrador: zoom, mover, girar y encaje). .pimg aparece suavemente.
+   ========================================================================== */
+.pimg{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s var(--suave)}
+.pimg.ok{opacity:1}
+.adj{display:block;width:100%;height:100%;transform:translate(var(--tx,0%),var(--ty,0%)) scale(var(--z,1)) rotate(var(--r,0deg));transform-origin:50% 50%}
+.adj > .pimg{object-fit:cover}
+.adj.fit-contain > .pimg{object-fit:contain}
+.adj.fit-contain > .pimg.ok{filter:drop-shadow(0 12px 14px rgba(0,0,0,.45))}
+.sec-tarjeta .adj.fit-contain{padding:10px}
+.sec-detalle .adj.fit-contain{padding:18px}
+.sec-portada .adj.fit-contain{padding:8%}
+.sec-miniatura .adj.fit-contain{padding:2px}
+.sec-miniatura .adj.fit-contain > .pimg.ok{filter:none}
+/* Marco estándar de foto de producto (fondo para PNG sin fondo y dibujos) */
+.marco-foto{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 40%,#22553a,var(--monte-hondo) 78%)}
+.marco-foto > svg{width:86%;height:86%}
+/* Miniatura 3:2 (chips, buscador, listas) */
+.thumb{width:48px;height:32px;border-radius:8px;overflow:hidden;flex:none;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#22553a,var(--monte-hondo) 80%)}
+.thumb svg.grano{width:92%;height:92%}
+.thumb .inicial b{font-size:15px}
+.thumb .inicial .inicial-ic{display:none}
+/* Respaldo con la inicial del nombre */
+.inicial{position:relative;display:grid;place-items:center;width:100%;height:100%;background:var(--bg);color:var(--fg)}
+.inicial b{font-family:var(--display);font-weight:400;font-size:clamp(28px,7vw,64px);line-height:1;position:relative}
+.inicial .inicial-ic{position:absolute;right:8%;bottom:8%;width:28%;max-width:64px;opacity:.28}
+.inicial .inicial-ic .ic{width:100%;height:auto}
+.ic{width:20px;height:20px;flex:none;vertical-align:middle}
+
+/* ==========================================================================
+   8. AVISOS, ESTADOS Y CARGA
+   ========================================================================== */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:200;max-width:min(92vw,520px);background:var(--crema);color:var(--monte-hondo);border-radius:var(--radio);padding:12px 18px;font:500 var(--t-s) var(--texto);box-shadow:0 20px 40px -12px rgba(0,0,0,.7);animation:subirAviso .3s var(--suave)}
+.toast.ok{border-left:6px solid #2f8a4c}
+.toast.error{background:#ffe2d9;color:#4a1305;border-left:6px solid #c24a2a}
+/* Caja de aviso dentro de la página (errores, modo sin servidor…) */
+.aviso{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--linea-fuerte);background:rgba(241,234,216,.05);border-radius:var(--radio);padding:14px 16px;font-size:var(--t-s)}
+.aviso .ic{width:20px;height:20px;margin-top:2px;flex:none;color:var(--oro)}
+.aviso.error{border-color:rgba(229,138,111,.5);background:rgba(229,138,111,.08)}
+.aviso.error .ic{color:var(--rojo)}
+.aviso.ok{border-color:rgba(143,209,158,.45);background:rgba(143,209,158,.08)}
+.aviso.ok .ic{color:var(--verde)}
+.aviso b{font-weight:600}
+/* Estado vacío: qué pasó y qué hacer */
+.vacio{display:grid;justify-items:center;text-align:center;gap:12px;padding:56px 20px;border:1px dashed var(--linea-fuerte);border-radius:var(--radio-l);color:var(--salvia)}
+.vacio .ic{width:40px;height:40px;color:var(--oro)}
+.vacio h2,.vacio h3{color:var(--crema);font-size:var(--t-xl)}
+.vacio p{max-width:44ch}
+/* Esqueletos mientras carga */
+.esqueleto{background:linear-gradient(90deg,rgba(241,234,216,.05) 25%,rgba(241,234,216,.10) 50%,rgba(241,234,216,.05) 75%);background-size:300% 100%;border-radius:var(--radio-s);animation:brillo 1.4s ease-in-out infinite;min-height:1em}
+.etiqueta-estado{display:inline-flex;align-items:center;gap:6px;font-size:var(--t-xs);font-weight:600;border-radius:999px;padding:3px 10px;border:1px solid currentColor;white-space:nowrap}
+.etiqueta-estado.si{color:var(--verde)}
+.etiqueta-estado.no{color:var(--rojo)}
+.etiqueta-estado.neutro{color:var(--salvia)}
+.etiqueta-estado.oro{color:var(--oro-claro)}
+
+/* ==========================================================================
+   9. VENTANAS (DIÁLOGOS)
+   ========================================================================== */
+dialog{border:0;padding:0;background:transparent;color:var(--crema);max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px)}
+dialog::backdrop{background:rgba(3,10,6,.78)}
+.ventana{background:var(--monte-hondo);border:1px solid var(--linea-fuerte);border-radius:var(--radio-l);padding:24px;box-shadow:var(--sombra);width:min(520px,calc(100vw - 24px));display:grid;gap:16px;animation:aparecer .25s var(--suave)}
+.ventana .cerrar{justify-self:end}
+
+/* ==========================================================================
+   10. ACCESIBILIDAD Y MOVIMIENTO
+   ========================================================================== */
+@keyframes mosaico{from{transform:translate3d(calc(-1 * var(--tw,0px)),calc(-1 * var(--th,0px)),0)}to{transform:translate3d(0,0,0)}}
+@keyframes acercar{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,-1%)}}
+@keyframes luzA{0%{transform:translate3d(-30vw,-25vh,0)}50%{transform:translate3d(28vw,8vh,0)}100%{transform:translate3d(-8vw,30vh,0)}}
+@keyframes luzB{0%{transform:translate3d(30vw,25vh,0)}50%{transform:translate3d(-25vw,-10vh,0)}100%{transform:translate3d(12vw,-28vh,0)}}
+@keyframes girar{to{transform:rotate(360deg)}}
+@keyframes brillo{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes subirAviso{from{opacity:0;transform:translate(-50%,12px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes aparecer{from{opacity:0}to{opacity:1}}
+@keyframes caer{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes entrarIzq{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes pulso{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  #fondo::before,.luces i{animation:none!important}
+}

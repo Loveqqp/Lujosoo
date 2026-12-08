@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--
+  PANEL DE ADMINISTRACIÓN · admin/index.html
+  Una sola página con secciones (Resumen, Categorías, Productos, Precios,
+  Contenido, Apariencia, Respaldo). Cada sección vive en js/admin/*.js y se
+  elige con la dirección: admin/index.html#productos, #precios/frijoles…
+
+  <base href="../"> hace que todas las rutas (css/, js/, api/, uploads/)
+  funcionen igual que desde la raíz de la tienda. Por eso los enlaces internos
+  del panel se escriben "admin/index.html#…".
+
+  Solo entra quien tenga una cuenta de administrador (el servidor lo vuelve a
+  revisar en cada guardado: api/admin.php).
+-->
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Panel · Lujoso</title>
+<meta name="theme-color" content="#06140d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23d9ab3f' d='M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/tienda.css?v=3">
+<link rel="stylesheet" href="css/admin.css?v=3">
+</head>
+<body class="admin">
+<a class="saltar" href="admin/index.html#admTrabajo">Saltar al contenido</a>
+<header class="adm-barra">
+  <a class="marca" href="admin/index.html#resumen"><svg viewBox="0 0 100 60" aria-hidden="true"><path fill="#d9ab3f" d="M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z"/></svg>Panel</a>
+  <span class="adm-modo" id="admModo">…</span>
+  <div class="derecha">
+    <a class="btn chico suave" href="index.html" target="_blank" rel="noopener"><span class="txt-largo">Ver la tienda</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <span id="admUsuario" style="display:flex;gap:8px;align-items:center"></span>
+  </div>
+</header>
+<div class="adm">
+  <nav class="adm-menu" id="admMenu" aria-label="Secciones del panel"></nav>
+  <main class="adm-trabajo" id="admTrabajo" tabindex="-1"></main>
+</div>
+<noscript><p style="padding:20px">El panel necesita JavaScript activado.</p></noscript>
+<script defer src="js/config.js?v=3"></script>
+<script defer src="js/core/utilidades.js?v=3"></script>
+<script defer src="js/core/modelo.js?v=3"></script>
+<script defer src="js/core/almacen.js?v=3"></script>
+<script defer src="js/core/consultas.js?v=3"></script>
+<script defer src="js/core/datos.js?v=3"></script>
+<script defer src="js/core/sesion.js?v=3"></script>
+<script defer src="js/core/imagenes.js?v=3"></script>
+<script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/componentes/tarjetas.js?v=3"></script>
+<!-- Panel: primero la estructura, luego las herramientas de fotos y después una sección por archivo -->
+<script defer src="js/admin/admin.js?v=3"></script>
+<script defer src="js/admin/fotos.js?v=3"></script>
+<script defer src="js/admin/resumen.js?v=3"></script>
+<script defer src="js/admin/categorias.js?v=3"></script>
+<script defer src="js/admin/productos.js?v=3"></script>
+<script defer src="js/admin/precios.js?v=3"></script>
+<script defer src="js/admin/contenido.js?v=3"></script>
+<script defer src="js/admin/apariencia.js?v=3"></script>
+<script defer src="js/admin/respaldo.js?v=3"></script>
+</body>
+</html>

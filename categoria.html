@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--
+  CATEGORÍA · categoria.html?id=frijoles
+  Una sola página sirve para CUALQUIER categoría (Frijoles, Herramientas…).
+  Los filtros salen de las listas de precio y de los atributos marcados como
+  "filtro" en Panel → Categorías. No hay nada escrito para una categoría en especial.
+
+  Estructura común de todas las páginas de la tienda:
+   · <header id="cabecera"> y <footer id="pie"> los dibuja js/componentes/encabezado.js
+   · el contenido lo llena js/paginas/categoria.js con los datos de js/core/datos.js
+   · estilos: css/base.css (común) y css/tienda.css (tienda)
+  Los scripts van en orden (cada uno usa lo del anterior) y con "defer".
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Categoría · Lujoso</title>
+<meta name="description" content="Productos de la categoría.">
+<meta name="theme-color" content="#071710">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23d9ab3f' d='M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/tienda.css?v=3">
+</head>
+<body data-pagina="categoria">
+<div id="fondo" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header id="cabecera" class="cabecera"></header>
+
+<main id="contenido">
+<div class="contenedor">
+  <ol class="migas" aria-label="Estás en"><li><a href="index.html">Inicio</a></li><li><a href="catalogo.html">Catálogo</a></li><li aria-current="page" id="migaCategoria">…</li></ol>
+  <div class="cabeza-pagina" id="cabezaCategoria">
+    <h1 id="nombreCategoria"><span class="esqueleto" style="display:block;height:1.1em;width:50%"></span></h1>
+    <p id="descCategoria"></p>
+  </div>
+  <details class="barra-filtros" id="filtros" hidden></details>
+  <h2 class="sr-only">Productos</h2>
+  <div class="resumen-filtros" id="resumenFiltros" aria-live="polite"></div>
+  <div class="rejilla" id="gridProductos"></div>
+  <div class="mas-resultados" id="masResultados" hidden><button class="btn suave" type="button" id="btnMas">Mostrar más productos</button></div>
+  <div class="enlace-precios" id="enlacePrecios" hidden></div>
+</div>
+</main>
+
+<footer id="pie" class="pie"></footer>
+<noscript><p style="padding:20px;text-align:center">Esta tienda necesita JavaScript activado para mostrar los productos.</p></noscript>
+<script defer src="js/config.js?v=3"></script>
+<script defer src="js/core/utilidades.js?v=3"></script>
+<script defer src="js/core/modelo.js?v=3"></script>
+<script defer src="js/core/almacen.js?v=3"></script>
+<script defer src="js/core/consultas.js?v=3"></script>
+<script defer src="js/core/datos.js?v=3"></script>
+<script defer src="js/core/sesion.js?v=3"></script>
+<script defer src="js/core/imagenes.js?v=3"></script>
+<script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/componentes/encabezado.js?v=3"></script>
+<script defer src="js/componentes/buscador.js?v=3"></script>
+<script defer src="js/componentes/tarjetas.js?v=3"></script>
+<script defer src="js/paginas/categoria.js?v=3"></script>
+</body>
+</html>

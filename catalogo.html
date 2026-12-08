@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+<!--
+  CATÁLOGO · catalogo.html
+  Muestra las CATEGORÍAS como tarjetas (no los productos). Las categorías vienen
+  de la base de datos: se crean, ordenan y ocultan en Panel → Categorías.
+
+  Estructura común de todas las páginas de la tienda:
+   · <header id="cabecera"> y <footer id="pie"> los dibuja js/componentes/encabezado.js
+   · el contenido lo llena js/paginas/catalogo.js con los datos de js/core/datos.js
+   · estilos: css/base.css (común) y css/tienda.css (tienda)
+  Los scripts van en orden (cada uno usa lo del anterior) y con "defer".
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catálogo · Lujoso</title>
+<meta name="description" content="Todas las categorías de la tienda.">
+<meta name="theme-color" content="#071710">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60'%3E%3Cpath fill='%23d9ab3f' d='M8 34C5 16 28 5 50 9c15 3 19 9 29 4 12-6 21 9 15 24-6 15-31 20-49 17C29 51 10 50 8 34z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/base.css?v=3">
+<link rel="stylesheet" href="css/tienda.css?v=3">
+</head>
+<body data-pagina="catalogo">
+<div id="fondo" aria-hidden="true"></div>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header id="cabecera" class="cabecera"></header>
+
+<main id="contenido">
+<div class="contenedor">
+  <ol class="migas" aria-label="Estás en"><li><a href="index.html">Inicio</a></li><li aria-current="page">Catálogo</li></ol>
+  <div class="cabeza-pagina">
+    <h1>Catálogo</h1>
+    <p>Elige una categoría para ver sus productos, precios y presentaciones.</p>
+  </div>
+  <h2 class="sr-only">Categorías</h2>
+  <div class="rejilla cats" id="gridCategorias" aria-live="polite"></div>
+</div>
+</main>
+
+<footer id="pie" class="pie"></footer>
+<noscript><p style="padding:20px;text-align:center">Esta tienda necesita JavaScript activado para mostrar los productos.</p></noscript>
+<script defer src="js/config.js?v=3"></script>
+<script defer src="js/core/utilidades.js?v=3"></script>
+<script defer src="js/core/modelo.js?v=3"></script>
+<script defer src="js/core/almacen.js?v=3"></script>
+<script defer src="js/core/consultas.js?v=3"></script>
+<script defer src="js/core/datos.js?v=3"></script>
+<script defer src="js/core/sesion.js?v=3"></script>
+<script defer src="js/core/imagenes.js?v=3"></script>
+<script defer src="js/core/pedido.js?v=3"></script>
+<script defer src="js/componentes/encabezado.js?v=3"></script>
+<script defer src="js/componentes/buscador.js?v=3"></script>
+<script defer src="js/componentes/tarjetas.js?v=3"></script>
+<script defer src="js/paginas/catalogo.js?v=3"></script>
+</body>
+</html>
